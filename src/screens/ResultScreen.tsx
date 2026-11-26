@@ -25,6 +25,7 @@ import { saveResult } from '../backend/quizzes';
 import { track } from '../backend/analytics';
 import { showRewarded } from '../ads/ads';
 import { WebAdSlot } from '../ads/WebAdSlot';
+import { noteHappyMoment } from '../utils/review';
 import {
   openInstagram,
   openTikTok,
@@ -97,6 +98,14 @@ export function ResultScreen({
       (e) => console.log('Sonuç kaydedilemedi:', e)
     );
   }, [quizId, correctCount, total, guesserName, samePhone, guesses]);
+
+  // İyi sonuç = mutlu an. Konfeti/kart otursun diye biraz bekleyip
+  // (uygunsa) Play değerlendirme penceresini aç.
+  useEffect(() => {
+    if (percent < 60) return;
+    const t = setTimeout(() => noteHappyMoment('sonuc'), 3500);
+    return () => clearTimeout(t);
+  }, [percent]);
 
   // Kart giriş animasyonu (hafif büyüme)
   const scaleAnim = useRef(new Animated.Value(0.85)).current;

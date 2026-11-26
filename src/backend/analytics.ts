@@ -25,7 +25,8 @@ export type AnalyticsEvent =
   | 'test_cozuldu'
   | 'sonuc_paylasildi'
   | 'bildirim_acildi'
-  | 'uygulama_indir_tiklandi';
+  | 'uygulama_indir_tiklandi'
+  | 'degerlendirme_istendi';
 
 export function track(
   event: AnalyticsEvent,
