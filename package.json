@@ -41,6 +41,8 @@
     "@grpc/grpc-js": "^1.14.5",
     "@expo/fingerprint": {
       "minimatch": "^11.0.9"
-    }
+    },
+    "@firebase/app": "0.16.7",
+    "@firebase/app-compat": "0.5.23"
   }
 }
