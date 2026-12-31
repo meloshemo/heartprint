@@ -8,6 +8,9 @@ const db = getFirestore();
 const expo = new Expo();
 
 /**
+ * DEVRE DIŞI: yerini api/notify.js aldı (ücretli Firebase planı istemiyor).
+ * Tekrar deploy edilirse bildirim iki kez gider.
+ *
  * Biri bir testi çözünce (results alt-koleksiyonuna yeni doküman) tetiklenir:
  *  1. Testin playCount sayacını artırır.
  *  2. Test sahibine push bildirimi gönderir ("X testini çözdü, %Y aldı").
