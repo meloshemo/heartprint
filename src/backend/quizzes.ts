@@ -13,6 +13,8 @@ import {
   setDoc,
   where,
 } from 'firebase/firestore';
+import { Platform } from 'react-native';
+import { WEB_BASE_URL } from '../config';
 import { db, ensureAuth } from './firebase';
 import { CategoryId, Quiz } from '../types';
 import { LANG } from '../i18n/locale';
@@ -156,8 +158,8 @@ export async function hasSolved(quizId: string): Promise<boolean> {
 
 /**
  * Bir testin çözüm sonucunu kaydeder.
- * Bu yazma, Cloud Function'ı tetikler: fonksiyon playCount'u artırır ve
- * test sahibine "testini çözdü" bildirimini gönderir.
+ * Ardından api/notify.js çağrılır: playCount'u artırır ve test sahibine
+ * "testini çözdü" bildirimini gönderir.
  *
  * CİHAZ BAŞINA TEK ÇÖZÜM: link/kod ile gelen çözümde doküman kimliği
  * çözenin uid'sidir. Kurallarda update kapalı olduğu için aynı cihaz aynı
@@ -188,6 +190,13 @@ export async function saveResult(
     guesses,
     createdAt: serverTimestamp(),
   });
+  // Kurucuya bildirimi api/notify.js gönderir. Ulaşılamazsa sonuç yine kayıtlı.
+  fetch(`${Platform.OS === 'web' ? '' : WEB_BASE_URL}/api/notify`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ quizId, resultId }),
+    keepalive: true,
+  }).catch(() => {});
 }
 
 function tsToMs(v: unknown): number | null {
