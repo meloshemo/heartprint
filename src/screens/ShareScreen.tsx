@@ -31,6 +31,7 @@ import {
   Title,
 } from '../components/ui';
 import { S } from '../i18n/strings';
+import { markHasTests } from '../utils/newResults';
 import { BrandIcon, Brand } from '../components/BrandIcon';
 
 export function ShareScreen({
@@ -59,6 +60,7 @@ export function ShareScreen({
       try {
         const id = await createQuiz(quiz, null);
         track('test_olusturuldu', { cat: quiz.cat });
+        markHasTests();
         if (active) {
           setQuizId(id);
           setLink(quizLink(id));
