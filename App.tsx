@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { BackHandler, View } from 'react-native';
+import { ActivityIndicator, BackHandler, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { HomeScreen } from './src/screens/HomeScreen';
@@ -15,6 +15,9 @@ import { useInitialQuiz } from './src/utils/useInitialQuiz';
 import { useNotificationNav } from './src/utils/useNotificationNav';
 import { SmartBanner } from './src/components/SmartBanner';
 import { ErrorBoundary } from './src/components/ErrorBoundary';
+import { Screen } from './src/components/ui';
+import { S } from './src/i18n/strings';
+import { theme } from './src/theme';
 import { initAds, maybeShowInterstitial } from './src/ads/ads';
 
 type Route =
@@ -45,7 +48,13 @@ type Route =
 
 export default function App() {
   const [route, setRoute] = useState<Route>({ name: 'home' });
-  const { data: invited, notFound, alreadySolved } = useInitialQuiz();
+  const { data: invited, pending, notFound, alreadySolved } = useInitialQuiz();
+
+  // Linkin sonucu geldi ama yönlendirme henüz çizilmedi: o tek karede de
+  // ana ekran yerine yükleme ekranı kalsın.
+  const [linkRouted, setLinkRouted] = useState(false);
+  const opening =
+    pending || (!linkRouted && (!!invited || notFound || alreadySolved));
 
   // Reklam SDK'sını başta hazırla (web'de no-op)
   useEffect(() => {
@@ -55,6 +64,7 @@ export default function App() {
   // Bir test linkiyle açıldıysa doğrudan teste başlat
   useEffect(() => {
     if (invited) {
+      setLinkRouted(true);
       setRoute({
         name: 'play',
         quiz: invited.quiz,
@@ -66,12 +76,16 @@ export default function App() {
 
   // Link vardı ama test yüklenemedi → dostça hata ekranı
   useEffect(() => {
-    if (notFound) setRoute({ name: 'linkError', reason: 'notFound' });
+    if (!notFound) return;
+    setLinkRouted(true);
+    setRoute({ name: 'linkError', reason: 'notFound' });
   }, [notFound]);
 
   // Bu cihaz testi zaten çözmüş → ayrı mesaj (bulunamadı değil)
   useEffect(() => {
-    if (alreadySolved) setRoute({ name: 'linkError', reason: 'alreadySolved' });
+    if (!alreadySolved) return;
+    setLinkRouted(true);
+    setRoute({ name: 'linkError', reason: 'alreadySolved' });
   }, [alreadySolved]);
 
   // Bildirime dokunulunca "Testlerim" ekranını ilgili teste odaklı aç
@@ -97,8 +111,22 @@ export default function App() {
     <ErrorBoundary>
     <View style={{ flex: 1 }}>
       <StatusBar style="light" />
-      <SmartBanner />
-      {route.name === 'home' && (
+      {/* "Uygulamada aç" çubuğu test OYNANIRKEN gizlenir (2026-12-31).
+          Linke tıklayan yabancının gördüğü ilk ekranda, henüz hiçbir değer
+          almadan önüne mağazaya çıkan bir düğme koymak huniden kaçış
+          yaratıyordu. Banner artık değeri gördükten sonraki ekranlarda
+          (ana ekran, sonuç, testlerim) çıkıyor. */}
+      {route.name !== 'play' && !opening && <SmartBanner />}
+      {/* Linkle gelen kişi test yüklenirken alakasız ana ekranı görmesin */}
+      {route.name === 'home' && opening && (
+        <Screen>
+          <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16 }}>
+            <ActivityIndicator size="large" color={theme.accent} />
+            <Text style={{ color: theme.textDim, fontSize: 16 }}>{S.openingTest}</Text>
+          </View>
+        </Screen>
+      )}
+      {route.name === 'home' && !opening && (
         <HomeScreen
           onSelectCategory={(category) => setRoute({ name: 'create', category })}
           onEnterCode={() => setRoute({ name: 'enterCode' })}

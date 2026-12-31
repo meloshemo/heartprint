@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Platform } from 'react-native';
 import * as Linking from 'expo-linking';
 import { decodeQuiz, extractCode } from './encoding';
 import { getQuiz, hasSolved } from '../backend/quizzes';
@@ -28,7 +29,11 @@ export function useInitialQuiz(): {
   alreadySolved: boolean;
 } {
   const [data, setData] = useState<InitialQuiz | null>(null);
-  const [pending, setPending] = useState(true);
+  // Yalnızca bir test linki yüklenirken true. Web'de adres ilk çizimden önce
+  // bilinir, böylece ana ekran hiç görünmeden yükleme ekranı çıkar.
+  const [pending, setPending] = useState(
+    () => Platform.OS === 'web' && HAS_CODE.test(window.location.href)
+  );
   const [notFound, setNotFound] = useState(false);
   const [alreadySolved, setAlreadySolved] = useState(false);
 
@@ -43,18 +48,17 @@ export function useInitialQuiz(): {
 
       if (SHORT_ID.test(code)) {
         try {
-          const quiz = await getQuiz(code);
+          // İkisi birlikte istenir: davet ekranı bir tur daha erken açılır
+          const [quiz, solved] = await Promise.all([getQuiz(code), hasSolved(code)]);
           if (!active) return;
           if (quiz) {
             // Huninin en üstü: link gerçekten açıldı (bitirilmese de sayılır)
             track('link_acildi', { cat: quiz.cat });
-            if (await hasSolved(code)) {
-              if (!active) return;
+            if (solved) {
               // Bu cihaz bu testi zaten çözmüş — "bulunamadı" değil, ayrı mesaj
               setAlreadySolved(true);
               return;
             }
-            if (!active) return;
             setNotFound(false);
             setData({ quiz, quizId: code });
             return;
@@ -79,15 +83,23 @@ export function useInitialQuiz(): {
       if (looksLikeLink) setNotFound(true);
     };
 
+    const open = async (url: string | null) => {
+      if (url && HAS_CODE.test(url)) setPending(true);
+      try {
+        await tryLoad(url);
+      } finally {
+        if (active) setPending(false);
+      }
+    };
+
     Linking.getInitialURL()
-      .then(tryLoad)
-      .catch(() => {})
-      .finally(() => {
+      .then(open)
+      .catch(() => {
         if (active) setPending(false);
       });
 
     const sub = Linking.addEventListener('url', ({ url }) => {
-      tryLoad(url);
+      open(url).catch(() => {});
     });
     return () => {
       active = false;

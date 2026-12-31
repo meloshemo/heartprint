@@ -52,15 +52,18 @@ exports.onQuizResult = onDocumentCreated(
 
     // Ad bildirim başlığına giriyor: istemciden gelen değere güvenme,
     // kırp ve kısalt (kurallar da 40 karakterle sınırlıyor).
+    const en = quiz.lang === 'en';
     const rawName = result.guesserName ? String(result.guesserName).trim() : '';
-    const who = rawName ? rawName.slice(0, 40) : 'Biri';
+    const who = rawName ? rawName.slice(0, 40) : en ? 'Someone' : 'Biri';
     const percent = Number(result.percent) || 0;
 
     const message = {
       to: token,
       sound: 'default',
-      title: `${who} testini çözdü! 👀`,
-      body: `Seni %${percent} tanıdı. Sonucu gör →`,
+      title: en ? `${who} took your quiz! 👀` : `${who} testini çözdü! 👀`,
+      body: en
+        ? `They know you ${percent}%. See the result →`
+        : `Seni %${percent} tanıdı. Sonucu gör →`,
       data: { quizId },
       channelId: 'default',
     };

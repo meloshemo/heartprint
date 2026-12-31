@@ -58,10 +58,47 @@ export function PlayQuizScreen({
   const question = questions[step];
   const isAnon = quiz.cat === 'anonim';
   const who = isAnon ? S.mysteryOne : quiz.name;
-  // İSİM ZORUNLU: anonim testte GİZLİ OLAN test SAHİBİDİR, çözen değil.
-  // Sahibi "kim çözdü" görebilsin diye ad her durumda istenir.
-  const finalGuesser = guesserName.trim() || null;
+  // İSİM SONDA SORULUR: girişte zorunluyken linke tıklayanın gördüğü ilk şey
+  // kapalı bir düğme ve boş bir formdu. Sonda ise sonucu bekliyor; kurucu da
+  // "kim çözdü"yü görmeye devam ediyor. Yazmak istemeyen yine de geçebilir.
+  const [finished, setFinished] = useState<{
+    correct: number;
+    guesses: number[];
+  } | null>(null);
   const nameOk = guesserName.trim().length >= 2;
+
+  if (finished) {
+    const finish = (name: string | null) =>
+      onDone(finished.correct, name, finished.guesses);
+    return (
+      <Screen>
+        <FadeIn>
+          <View style={styles.introIcon}>
+            <Avatar cat={quiz.cat} size={92} />
+          </View>
+          <Title>{S.finishTitle}</Title>
+          <Subtitle>{isAnon ? S.finishSubAnon : S.finishSub(who)}</Subtitle>
+          <TextInput
+            value={guesserName}
+            onChangeText={setGuesserName}
+            placeholder={S.guesserNamePlaceholder}
+            placeholderTextColor={theme.textDim}
+            style={styles.nameInput}
+            maxLength={20}
+          />
+          <BigButton
+            label={S.seeResult}
+            gradient
+            disabled={!nameOk}
+            onPress={() => finish(guesserName.trim())}
+          />
+          <Pressable onPress={() => finish(null)} hitSlop={8} style={styles.skip}>
+            <Text style={styles.skipText}>{S.seeResultNoName}</Text>
+          </Pressable>
+        </FadeIn>
+      </Screen>
+    );
+  }
 
   if (!started) {
     return (
@@ -80,18 +117,9 @@ export function PlayQuizScreen({
           <Subtitle>
             {isAnon ? S.playIntroAnonSub(total) : S.playIntroSub(total)}
           </Subtitle>
-          <TextInput
-            value={guesserName}
-            onChangeText={setGuesserName}
-            placeholder={S.guesserNamePlaceholder}
-            placeholderTextColor={theme.textDim}
-            style={styles.nameInput}
-            maxLength={20}
-          />
           <BigButton
             label={S.startQuiz}
             gradient
-            disabled={!nameOk}
             onPress={() => {
               // Huninin kritik adımı: linke tıklayanların kaçı gerçekten
               // başlıyor? Bu olay olmadan bitirme oranı hesaplanamaz.
@@ -113,7 +141,9 @@ export function PlayQuizScreen({
       setGuesses(nextGuesses);
       setStep(step + 1);
     } else {
-      onDone(nextCorrect, finalGuesser, nextGuesses);
+      // Yalnızca davetle gelenden ad istenir; diğer akışta ad kaydı yok.
+      if (invited) setFinished({ correct: nextCorrect, guesses: nextGuesses });
+      else onDone(nextCorrect, null, nextGuesses);
     }
   };
 
@@ -150,6 +180,8 @@ export function PlayQuizScreen({
 }
 
 const styles = StyleSheet.create({
+  skip: { alignItems: 'center', paddingVertical: 18 },
+  skipText: { color: theme.textDim, fontSize: 15, fontWeight: '600' },
   introTop: {
     flexDirection: 'row',
     alignItems: 'center',

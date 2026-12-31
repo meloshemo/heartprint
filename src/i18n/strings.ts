@@ -6,6 +6,7 @@ const tr = {
   // Home
   homeTagline: 'Seni gerçekten tanıyorlar mı?',
   myTests: 'Testlerim',
+  newResults: (n: number) => `👀 ${n} yeni sonuç var, kim çözdü gör`,
   gotCode: '🎯 Sana test mi gönderildi? Kodu gir',
   privacy: 'Gizlilik Politikası',
   // Create
@@ -22,7 +23,13 @@ const tr = {
     `Adını vermedi. ${t} soru, sıfır ipucu. Belki cevaplardan kim olduğunu çıkarırsın.`,
   playIntroSub: (t: number) =>
     `${t} soru hazırladı, cevapları belirledi. Kaçında aynı şeyi düşüneceksiniz?`,
-  guesserNamePlaceholder: 'Adın (sonucu görsün diye)',
+  guesserNamePlaceholder: 'Adın',
+  finishTitle: 'Bitti! Sonucun hazır 🎉',
+  finishSub: (who: string) => `Adını yaz, ${who} kimin çözdüğünü görsün.`,
+  finishSubAnon: 'Adını yaz, testi gönderen kimin çözdüğünü görsün.',
+  seeResult: 'Sonucu Gör',
+  seeResultNoName: 'Adımı yazmadan göster',
+  openingTest: 'Test açılıyor...',
   startQuiz: 'Teste Başla 🚀',
   playHint: 'Yanlışların sonunda tek tek ortaya çıkacak, iyi düşün 😌',
   // Share
@@ -127,6 +134,7 @@ const en: typeof tr = {
   back: 'Back',
   homeTagline: 'Do they really know you?',
   myTests: 'My Tests',
+  newResults: (n) => `👀 ${n} new ${n === 1 ? 'result' : 'results'}. See who played`,
   gotCode: '🎯 Got a test sent to you? Enter the code',
   privacy: 'Privacy Policy',
   createNameTitle: "What's your name?",
@@ -141,7 +149,13 @@ const en: typeof tr = {
     `They didn't leave a name. ${t} questions, zero hints. Maybe the answers give them away.`,
   playIntroSub: (t) =>
     `They wrote ${t} questions and set the answers. On how many will you think alike?`,
-  guesserNamePlaceholder: 'Your name (so they see the result)',
+  guesserNamePlaceholder: 'Your name',
+  finishTitle: 'Done! Your result is ready 🎉',
+  finishSub: (who) => `Add your name so ${who} knows who played.`,
+  finishSubAnon: 'Add your name so the sender knows who played.',
+  seeResult: 'See my result',
+  seeResultNoName: 'Show it without my name',
+  openingTest: 'Opening the test...',
   startQuiz: 'Start the quiz 🚀',
   playHint: 'Your misses are revealed one by one at the end. Think it through 😌',
   shareReady: 'Your test is ready! 🎉',

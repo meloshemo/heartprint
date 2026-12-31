@@ -2,6 +2,7 @@ import {
   collection,
   deleteDoc,
   doc,
+  getCountFromServer,
   getDoc,
   getDocs,
   limit,
@@ -222,6 +223,17 @@ export async function getMyQuizzes(): Promise<MyQuiz[]> {
 }
 
 /**
+ * Bir testi kaç kişinin çözdüğünü doğrudan sonuçlardan sayar (yalnızca sahibi).
+ * playCount'u Cloud Function artırır; fonksiyon çalışmadığında 0'da kalıyor ve
+ * kurucu "0 kişi çözdü" görüyordu. Gerçek kaynak sonuçların kendisidir.
+ */
+export async function countResults(quizId: string): Promise<number> {
+  await ensureAuth();
+  const snap = await getCountFromServer(collection(db, 'quizzes', quizId, 'results'));
+  return snap.data().count;
+}
+
+/**
  * Bir testin sonuçlarını gerçek zamanlı dinler ("kim çözdü" ekranı).
  * Aboneliği kapatan fonksiyonu döndürür.
  */
@@ -233,7 +245,7 @@ export function listenResults(
     collection(db, 'quizzes', quizId, 'results'),
     orderBy('createdAt', 'desc'),
     // Ölçek koruması: viral bir testte 100k sonuç olabilir; ekranda son 50 yeter.
-    // playCount toplamı Cloud Function sayacından geliyor, liste kısıtlı olsa da doğru.
+    // Toplam sayı countResults'tan gelir, liste kısıtlı olsa da doğru.
     limit(50)
   );
   return onSnapshot(q, (snap) => {

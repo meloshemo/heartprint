@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Animated,
   FlatList,
@@ -15,6 +15,7 @@ import { Screen } from '../components/ui';
 import { Logo } from '../components/Logo';
 import { Avatar } from '../components/Avatar';
 import { S } from '../i18n/strings';
+import { countNewResults } from '../utils/newResults';
 import { PRIVACY_URL } from '../config';
 
 function CategoryCard({
@@ -79,6 +80,15 @@ export function HomeScreen({
   onEnterCode: () => void;
   onMyTests: () => void;
 }) {
+  const [fresh, setFresh] = useState(0);
+  useEffect(() => {
+    let active = true;
+    countNewResults().then((n) => active && setFresh(n));
+    return () => {
+      active = false;
+    };
+  }, []);
+
   return (
     <Screen>
       <View style={styles.header}>
@@ -92,6 +102,16 @@ export function HomeScreen({
         </View>
         <Text style={styles.tagline}>{S.homeTagline}</Text>
       </View>
+
+      {fresh > 0 && (
+        <Pressable
+          onPress={onMyTests}
+          style={({ pressed }) => [styles.freshCard, { opacity: pressed ? 0.8 : 1 }]}
+        >
+          <Text style={styles.freshText}>{S.newResults(fresh)}</Text>
+          <Text style={styles.freshText}>›</Text>
+        </Pressable>
+      )}
 
       <FlatList
         data={CATEGORIES}
@@ -126,6 +146,22 @@ export function HomeScreen({
 }
 
 const styles = StyleSheet.create({
+  freshCard: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: 12,
+    backgroundColor: theme.success,
+    borderRadius: theme.radius,
+    paddingVertical: 14,
+    paddingHorizontal: 18,
+    marginBottom: 14,
+  },
+  freshText: {
+    color: '#0F0F1A',
+    fontSize: 16,
+    fontWeight: '800',
+    flexShrink: 1,
+  },
   header: {
     marginBottom: 24,
   },

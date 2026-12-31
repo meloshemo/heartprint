@@ -10,9 +10,10 @@ import {
   View,
 } from 'react-native';
 import { getCategory } from '../data/categories';
-import { deleteQuiz, getMyQuizzes, listenResults, MyQuiz, QuizResult } from '../backend/quizzes';
+import { countResults, deleteQuiz, getMyQuizzes, listenResults, MyQuiz, QuizResult } from '../backend/quizzes';
 import { questionsForQuiz, guessText } from '../data/questions';
 import { showRewarded } from '../ads/ads';
+import { markHasTests, markSeen } from '../utils/newResults';
 import { theme } from '../theme';
 import { BackLink, Card, FadeIn, Screen, Subtitle, Title } from '../components/ui';
 import { Avatar } from '../components/Avatar';
@@ -60,6 +61,25 @@ function Mismatches({
       ))}
     </View>
   );
+}
+
+/** Çözen sayısı: sunucudan sayılır, sayılamazsa kayıtlı sayaca düşer. */
+function SolvedCount({ quiz }: { quiz: MyQuiz }) {
+  const [count, setCount] = useState(quiz.playCount);
+  useEffect(() => {
+    let active = true;
+    countResults(quiz.id)
+      .then((n) => {
+        if (!active) return;
+        setCount(n);
+        markSeen(quiz.id, n);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [quiz.id]);
+  return <Text style={styles.quizMeta}>{S.solvedCount(count)}</Text>;
 }
 
 function ResultsList({ quiz, isAnon }: { quiz: MyQuiz; isAnon: boolean }) {
@@ -172,7 +192,12 @@ export function MyTestsScreen({
   useEffect(() => {
     let active = true;
     getMyQuizzes()
-      .then((list) => active && setQuizzes(list))
+      .then((list) => {
+        if (!active) return;
+        setQuizzes(list);
+        // Rozetten önce test oluşturmuş kullanıcılar da rozeti alsın
+        if (list.length) markHasTests();
+      })
       .catch(() => active && setError(true));
     return () => {
       active = false;
@@ -217,9 +242,7 @@ export function MyTestsScreen({
                   <Avatar cat={item.cat} size={44} />
                   <View style={{ flex: 1 }}>
                     <Text style={styles.quizTitle}>{cat.title}</Text>
-                    <Text style={styles.quizMeta}>
-                      {S.solvedCount(item.playCount)}
-                    </Text>
+                    <SolvedCount quiz={item} />
                   </View>
                   <Text style={[styles.chevron, { color: cat.color }]}>
                     {open ? '▾' : '›'}
