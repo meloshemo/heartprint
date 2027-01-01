@@ -54,6 +54,14 @@ functions/     Firebase Cloud Functions
 store/         Store listing copy, screenshots and setup guides
 ```
 
+## Push notifications
+
+`api/notify.js` (Vercel) tells a test's creator when someone finishes it. It needs one
+Vercel environment variable, set for Production: `FIREBASE_SERVICE_ACCOUNT`, the full
+service account JSON. Redeploy after adding or changing it. Without it the endpoint
+returns 503 and results are still saved. Do not deploy the Cloud Function in
+`functions/` as well, or creators get every notification twice.
+
 ## Getting started
 
 ```bash
