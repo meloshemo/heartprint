@@ -7,8 +7,10 @@ import {
   StyleSheet,
   Text,
   View,
+  useWindowDimensions,
 } from 'react-native';
-import { CATEGORIES } from '../data/categories';
+import { LinearGradient } from 'expo-linear-gradient';
+import { CATEGORIES, getCategory } from '../data/categories';
 import { theme } from '../theme';
 import { Category } from '../types';
 import { Screen } from '../components/ui';
@@ -71,6 +73,32 @@ function CategoryCard({
   );
 }
 
+/** Grup testi: tek linkle çok kişiye ulaşan yol, bu yüzden en üstte ve büyük. */
+function GroupHero({ item, onPress }: { item: Category; onPress: () => void }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      style={({ pressed }) => [styles.hero, { transform: [{ scale: pressed ? 0.98 : 1 }] }]}
+    >
+      <LinearGradient
+        colors={[...theme.brand]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.heroInner}
+      >
+        <View style={styles.heroRow}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.heroTitle}>{S.heroTitle}</Text>
+            <Text style={styles.heroSub}>{S.heroSub}</Text>
+          </View>
+          <Avatar cat={item.id} size={72} />
+        </View>
+        <Text style={styles.heroBtn}>{S.heroBtn}</Text>
+      </LinearGradient>
+    </Pressable>
+  );
+}
+
 export function HomeScreen({
   onSelectCategory,
   onEnterCode,
@@ -81,6 +109,8 @@ export function HomeScreen({
   onMyTests: () => void;
 }) {
   const [fresh, setFresh] = useState(0);
+  // 360'tan dar ekranda logo + "Testlerim" aynı satıra sığmıyor
+  const small = useWindowDimensions().width < 360;
   useEffect(() => {
     let active = true;
     countNewResults().then((n) => active && setFresh(n));
@@ -93,8 +123,8 @@ export function HomeScreen({
     <Screen>
       <View style={styles.header}>
         <View style={styles.brandRow}>
-          <Logo size={52} gradient />
-          <Text style={styles.brand}>heartprint</Text>
+          <Logo size={small ? 38 : 52} gradient />
+          <Text style={[styles.brand, small && { fontSize: 30 }]}>heartprint</Text>
           <View style={{ flex: 1 }} />
           <Pressable onPress={onMyTests} hitSlop={10} style={styles.myTestsBtn}>
             <Text style={styles.myTestsText}>{S.myTests}</Text>
@@ -114,7 +144,13 @@ export function HomeScreen({
       )}
 
       <FlatList
-        data={CATEGORIES}
+        data={CATEGORIES.filter((c) => c.id !== 'grup')}
+        ListHeaderComponent={
+          <GroupHero
+            item={getCategory('grup')}
+            onPress={() => onSelectCategory(getCategory('grup'))}
+          />
+        }
         keyExtractor={(c) => c.id}
         showsVerticalScrollIndicator={false}
         renderItem={({ item, index }) => (
@@ -146,6 +182,23 @@ export function HomeScreen({
 }
 
 const styles = StyleSheet.create({
+  hero: { borderRadius: theme.radius, overflow: 'hidden', marginBottom: 14 },
+  heroInner: { padding: 18 },
+  heroRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  heroTitle: { color: '#fff', fontSize: 22, fontWeight: '900', letterSpacing: -0.4 },
+  heroSub: { color: 'rgba(255,255,255,0.92)', fontSize: 14, lineHeight: 20, marginTop: 4 },
+  heroBtn: {
+    alignSelf: 'flex-start',
+    marginTop: 14,
+    backgroundColor: '#fff',
+    color: theme.brand[2],
+    borderRadius: 999,
+    overflow: 'hidden',
+    paddingHorizontal: 18,
+    paddingVertical: 10,
+    fontSize: 15,
+    fontWeight: '900',
+  },
   freshCard: {
     flexDirection: 'row',
     justifyContent: 'space-between',

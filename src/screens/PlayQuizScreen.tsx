@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Pressable,
   StyleSheet,
@@ -6,7 +6,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { questionsForQuiz, guessText } from '../data/questions';
+import { quizItems, guessText } from '../data/questions';
 import { getCategory } from '../data/categories';
 import { track } from '../backend/analytics';
 import { theme } from '../theme';
@@ -17,6 +17,7 @@ import {
   FadeIn,
   ProgressBar,
   Screen,
+  ScrollBody,
   Subtitle,
   Title,
 } from '../components/ui';
@@ -24,15 +25,21 @@ import { Logo } from '../components/Logo';
 import { Avatar } from '../components/Avatar';
 import { S } from '../i18n/strings';
 import { warmAds } from '../ads/ads';
+import { Options } from '../components/Options';
+import { hasBoard } from '../backend/quizzes';
+import { confirmLeave, useBackGuard } from '../utils/backGuard';
+import { loadMyName, saveMyName } from '../utils/myName';
 
 export function PlayQuizScreen({
   quiz,
   invited = false,
+  samePhone = false,
   onDone,
   onBack,
 }: {
   quiz: Quiz;
   invited?: boolean;
+  samePhone?: boolean;
   onDone: (
     correctCount: number,
     guesserName: string | null,
@@ -45,7 +52,8 @@ export function PlayQuizScreen({
   const [guesserName, setGuesserName] = useState('');
   const [step, setStep] = useState(0);
   const [correct, setCorrect] = useState(0);
-  const [guesses, setGuesses] = useState<number[]>([]);
+  // Testin soru sayısı kadar; -1 = bu sürümde gösterilemeyen soru.
+  const [guesses, setGuesses] = useState<number[]>(() => quiz.answers.map(() => -1));
   // Test başlarken reklamı hazırla: kullanıcı 12 soruyu cevaplarken yükleme
   // arka planda biter, test bitince reklam anında açılır. Üst üste test
   // yapıldığında reklamın atlanmasını bu önler.
@@ -53,9 +61,9 @@ export function PlayQuizScreen({
     warmAds();
   }, []);
   const category = getCategory(quiz.cat);
-  const questions = questionsForQuiz(quiz.cat, quiz.q);
-  const total = Math.min(quiz.answers.length, questions.length);
-  const question = questions[step];
+  const items = useMemo(() => quizItems(quiz), [quiz]);
+  const total = items.length;
+  const question = items[step]?.question;
   const isAnon = quiz.cat === 'anonim';
   const who = isAnon ? S.mysteryOne : quiz.name;
   // İSİM SONDA SORULUR: girişte zorunluyken linke tıklayanın gördüğü ilk şey
@@ -65,11 +73,27 @@ export function PlayQuizScreen({
     correct: number;
     guesses: number[];
   } | null>(null);
+
+  // Kendi telefonuysa adı hazır gelsin; kurucunun telefonunda gelmesin.
+  useEffect(() => {
+    if (!samePhone) loadMyName().then((n) => n && setGuesserName((cur) => cur || n));
+  }, [samePhone]);
+
+  const leave = () => {
+    if (step > 0 || finished) confirmLeave(onBack);
+    else onBack();
+  };
+  useBackGuard(() => {
+    leave();
+    return true;
+  });
   const nameOk = guesserName.trim().length >= 2;
 
   if (finished) {
-    const finish = (name: string | null) =>
+    const finish = (name: string | null) => {
+      if (name && !samePhone) saveMyName(name);
       onDone(finished.correct, name, finished.guesses);
+    };
     return (
       <Screen>
         <FadeIn>
@@ -77,7 +101,11 @@ export function PlayQuizScreen({
             <Avatar cat={quiz.cat} size={92} />
           </View>
           <Title>{S.finishTitle}</Title>
-          <Subtitle>{isAnon ? S.finishSubAnon : S.finishSub(who)}</Subtitle>
+          <Subtitle>{isAnon
+              ? S.finishSubAnon
+              : hasBoard(quiz.cat)
+                ? S.finishSubBoard(who)
+                : S.finishSub(who)}</Subtitle>
           <TextInput
             value={guesserName}
             onChangeText={setGuesserName}
@@ -133,9 +161,10 @@ export function PlayQuizScreen({
   }
 
   const pick = (index: number) => {
-    const isCorrect = index === quiz.answers[step];
+    const { answer, index: slot } = items[step];
+    const isCorrect = index === answer;
     const nextCorrect = correct + (isCorrect ? 1 : 0);
-    const nextGuesses = [...guesses, index];
+    const nextGuesses = guesses.map((g, i) => (i === slot ? index : g));
     if (step + 1 < total) {
       setCorrect(nextCorrect);
       setGuesses(nextGuesses);
@@ -149,32 +178,18 @@ export function PlayQuizScreen({
 
   return (
     <Screen>
-      <BackLink onPress={onBack} />
+      <BackLink onPress={leave} />
       <ProgressBar step={step} total={total} color={category.color} />
-      <FadeIn key={step} slideFrom={40}>
+      <ScrollBody key={step}>
+      <FadeIn slideFrom={40}>
         <Text style={[styles.progress, { color: category.color }]}>
           {S.progress(step + 1, total)}
         </Text>
         <Title>{guessText(question.textGuess, quiz.name, isAnon)}</Title>
         <Subtitle>{S.playHint}</Subtitle>
-        <View style={{ gap: 12 }}>
-          {question.options.map((opt, i) => (
-            <Pressable
-              key={i}
-              onPress={() => pick(i)}
-              style={({ pressed }) => [
-                styles.option,
-                {
-                  borderColor: pressed ? category.color : theme.cardBorder,
-                  transform: [{ scale: pressed ? 0.97 : 1 }],
-                },
-              ]}
-            >
-              <Text style={styles.optionText}>{opt}</Text>
-            </Pressable>
-          ))}
-        </View>
+        <Options options={question.options} color={category.color} onPick={pick} />
       </FadeIn>
+      </ScrollBody>
     </Screen>
   );
 }
@@ -212,17 +227,5 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: '800',
     marginBottom: 8,
-  },
-  option: {
-    backgroundColor: theme.card,
-    borderWidth: 1.5,
-    borderRadius: theme.radius,
-    paddingVertical: 16,
-    paddingHorizontal: 18,
-  },
-  optionText: {
-    color: theme.text,
-    fontSize: 16,
-    fontWeight: '600',
   },
 });

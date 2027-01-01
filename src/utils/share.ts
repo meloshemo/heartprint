@@ -121,7 +121,8 @@ async function toContentUri(fileUri: string): Promise<string> {
  */
 export async function shareToInstagramStory(
   imageUri: string,
-  text?: string
+  text?: string,
+  link: string = WEB_BASE_URL
 ): Promise<void> {
   if (Platform.OS === 'android') {
     try {
@@ -134,7 +135,7 @@ export async function shareToInstagramStory(
         packageName: 'com.instagram.android',
         extra: {
           source_application: 'app.heartprint',
-          content_url: WEB_BASE_URL,
+          content_url: link,
         },
       });
       return;

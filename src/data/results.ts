@@ -402,6 +402,48 @@ const RESULTS_TR: Record<CategoryId, Record<Band, FunnyResult[]>> = {
       { emoji: '🤖', title: 'Rastgele cevap makinesi gibi.', subtitle: 'Tanışıklık sıfır.' },
     ],
   },
+  grup: {
+    perfect: [
+      { emoji: '🏆', title: 'Grubun resmî tarihçisi.', subtitle: 'Kim ne demiş, hepsi aklında.' },
+      { emoji: '📋', title: 'Dosya tutuyor olabilir.', subtitle: 'Hem de tarih sırasına göre.' },
+      { emoji: '🎤', title: 'Düğünde konuşmayı o yapar.', subtitle: 'Mikrofonu erken alın, çok biliyor.' },
+      { emoji: '🕵️', title: 'Grup sohbetini geriye dönük okumuş.', subtitle: "2019'a kadar inmiş." },
+      { emoji: '🥇', title: 'Diğerleri boşuna uğraşmasın.', subtitle: 'Birincilik alındı, kupa evde.' },
+      { emoji: '🔑', title: 'Yedek anahtar ona verilir.', subtitle: 'Çiçekleri de sular.' },
+      { emoji: '🧾', title: 'Siparişini senin yerine verir.', subtitle: 'Soğansız dediğini de unutmaz.' },
+      { emoji: '📞', title: 'Annen bile ona soruyor.', subtitle: '"Bizimki nerede?" diye.' },
+    ],
+    high: [
+      { emoji: '🥈', title: 'Kürsüye çıktı.', subtitle: 'Birincilikle arasında bir iki soru var.' },
+      { emoji: '🍕', title: 'Pizzanı doğru söyler.', subtitle: 'İçeceğini karıştırır.' },
+      { emoji: '🚗', title: 'Ön koltuğu hak etti.', subtitle: 'Müziği seçmesine az kaldı.' },
+      { emoji: '📸', title: 'Fotoğrafta hep yanında duran kişi.', subtitle: 'Arkada ne olduğunu kaçırmış.' },
+      { emoji: '🎁', title: 'Hediyeyi tutturur.', subtitle: 'Bedenini bir numara büyük alır.' },
+      { emoji: '💬', title: 'Sesli mesajlarını sonuna kadar dinlemiş.', subtitle: 'İki katı hızda ama.' },
+      { emoji: '🎂', title: 'Doğum gününü takvimsiz bilir.', subtitle: 'Yaşını sorma yalnız.' },
+      { emoji: '🧳', title: 'Seninle tatile çıkılır.', subtitle: 'Üçüncü gün ufak bir kavga çıkar.' },
+    ],
+    mid: [
+      { emoji: '👋', title: 'Grupta var, masada uzak köşede.', subtitle: 'Yarısını duymuş.' },
+      { emoji: '📱', title: 'Mesajları toplu okuyor.', subtitle: 'Arada kaçanlar belli.' },
+      { emoji: '🍿', title: 'Hikâyenin ortasında gelmiş.', subtitle: '"Ne oldu, ne oldu?" diyor.' },
+      { emoji: '🎲', title: 'Bazılarını bildi, bazılarını salladı.', subtitle: 'Hangisi hangisi, söylemez.' },
+      { emoji: '☕', title: 'Bir kahve borcu var.', subtitle: 'Oturup baştan anlatman lazım.' },
+      { emoji: '🧢', title: 'Seni uzaktan tanır.', subtitle: 'Yaklaşınca emin olamaz.' },
+      { emoji: '📍', title: 'Buluşmaların yarısına gelmiş.', subtitle: 'Cevapların da yarısını bilmiş.' },
+      { emoji: '🗒️', title: 'Kopya çekse geçerdi.', subtitle: 'Yanındakinden de bakmamış.' },
+    ],
+    low: [
+      { emoji: '🚪', title: 'Gruba yeni mi eklendi?', subtitle: 'Hoş geldin diyelim bari.' },
+      { emoji: '🔕', title: 'Grubu sessize almış.', subtitle: 'Belli ki uzun süredir.' },
+      { emoji: '🙋', title: 'Tanışma turu yapılsın.', subtitle: 'Herkes adını söyleyerek başlasın.' },
+      { emoji: '🎯', title: 'Hedef solda, o sağa atmış.', subtitle: 'On iki kere.' },
+      { emoji: '🍽️', title: 'Hesabı bu sefer o ödesin.', subtitle: 'Bu puandan sonra en az bu.' },
+      { emoji: '👀', title: 'Yanlış gruba bakıyor olabilir.', subtitle: 'Adını bir daha kontrol etsin.' },
+      { emoji: '📆', title: 'En son yıllar önce görüşmüşsünüz gibi.', subtitle: 'Oysa dün beraberdiniz.' },
+      { emoji: '🛟', title: 'Son sıra da bir sıra.', subtitle: 'Aşağısı yok, artık hep yukarı.' },
+    ],
+  },
 };
 
 const RESULTS = LANG === 'tr' ? RESULTS_TR : RESULTS_EN;
@@ -440,6 +482,6 @@ function nextIndex(key: string, len: number): number {
 
 export function getFunnyResult(cat: CategoryId, percent: number): FunnyResult {
   const band = bandOf(percent);
-  const pool = RESULTS[cat][band];
+  const pool = (RESULTS[cat] ?? RESULTS.bff)[band];
   return pool[nextIndex(`${cat}:${band}`, pool.length)];
 }

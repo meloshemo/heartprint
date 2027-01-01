@@ -81,7 +81,7 @@ export function StoryCard({
   isAnon: boolean;
   result: FunnyResult;
 }) {
-  const [c0, c1] = GRAD[cat];
+  const [c0, c1] = GRAD[cat] ?? GRAD.sevgili;
   const left = isAnon || !solverName.trim() ? S.cardYou : up(solverName);
   const right = isAnon ? '?' : up(targetName);
   const sub = isAnon ? S.cardSubAnon : S.cardSub;

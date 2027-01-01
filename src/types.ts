@@ -5,7 +5,8 @@ export type CategoryId =
   | 'bff'
   | 'kardes'
   | 'eski'
-  | 'anonim';
+  | 'anonim'
+  | 'grup';
 
 export interface Category {
   id: CategoryId;

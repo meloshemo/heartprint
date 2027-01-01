@@ -5,6 +5,7 @@ type CatText = { title: string; subtitle: string; toWhom: string };
 
 // Sabit alanlar (id/emoji/renk) + dile göre metinler.
 const BASE: { id: CategoryId; emoji: string; color: string }[] = [
+  { id: 'grup', emoji: '🏆', color: '#FF8A3D' },
   { id: 'sevgili', emoji: '❤️', color: '#FF4D6D' },
   { id: 'anne', emoji: '👩', color: '#C77DFF' },
   { id: 'baba', emoji: '👨', color: '#4CC9F0' },
@@ -15,6 +16,7 @@ const BASE: { id: CategoryId; emoji: string; color: string }[] = [
 ];
 
 const TEXT_TR: Record<CategoryId, CatText> = {
+  grup: { title: 'Arkadaş Grubum', subtitle: 'Gruba at, sıralama çıksın. Seni en iyi kim tanıyor?', toWhom: 'gruba' },
   sevgili: { title: 'Sevgilim', subtitle: 'Beni gerçekten tanıyor mu?', toWhom: 'sevgiline' },
   anne: { title: 'Annem', subtitle: 'Anne radarı çalışıyor mu?', toWhom: 'annene' },
   baba: { title: 'Babam', subtitle: 'Beni hâlâ ilkokulda mı sanıyor?', toWhom: 'babana' },
@@ -25,6 +27,7 @@ const TEXT_TR: Record<CategoryId, CatText> = {
 };
 
 const TEXT_EN: Record<CategoryId, CatText> = {
+  grup: { title: 'My Friend Group', subtitle: 'Drop it in the chat and get a ranking. Who knows you best?', toWhom: 'group chat' },
   sevgili: { title: 'My Partner', subtitle: 'Do they really know me?', toWhom: 'partner' },
   anne: { title: 'My Mom', subtitle: 'Is the mom radar working?', toWhom: 'mom' },
   baba: { title: 'My Dad', subtitle: 'Does he still think I\'m in grade school?', toWhom: 'dad' },
@@ -42,5 +45,5 @@ export const CATEGORIES: Category[] = BASE.map((b) => ({
 }));
 
 export function getCategory(id: string): Category {
-  return CATEGORIES.find((c) => c.id === id) ?? CATEGORIES[0];
+  return CATEGORIES.find((c) => c.id === id) ?? CATEGORIES[1];
 }

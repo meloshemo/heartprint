@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import {
   Animated,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   View,
@@ -30,6 +31,20 @@ export function Screen({ children }: { children: React.ReactNode }) {
     >
       {children}
     </LinearGradient>
+  );
+}
+
+/** Uzun içerik küçük telefonda kesilmesin, klavye açıkken düğmeye tek dokunulsun. */
+export function ScrollBody({ children }: { children: React.ReactNode }) {
+  return (
+    <ScrollView
+      style={{ flex: 1 }}
+      contentContainerStyle={{ paddingBottom: 24 }}
+      showsVerticalScrollIndicator={false}
+      keyboardShouldPersistTaps="handled"
+    >
+      {children}
+    </ScrollView>
   );
 }
 

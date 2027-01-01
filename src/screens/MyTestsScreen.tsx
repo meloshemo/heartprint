@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -10,18 +10,23 @@ import {
   View,
 } from 'react-native';
 import { getCategory } from '../data/categories';
-import { countResults, deleteQuiz, getMyQuizzes, listenResults, MyQuiz, QuizResult } from '../backend/quizzes';
-import { questionsForQuiz, guessText } from '../data/questions';
+import { hasBoard, countResults, deleteQuiz, getMyQuizzes, listenResults, MyQuiz, QuizResult } from '../backend/quizzes';
+import { quizItems, guessText } from '../data/questions';
 import { showRewarded } from '../ads/ads';
 import { markHasTests, markSeen } from '../utils/newResults';
 import { theme } from '../theme';
-import { BackLink, Card, FadeIn, Screen, Subtitle, Title } from '../components/ui';
+import { BackLink, BigButton, Card, FadeIn, Screen, Subtitle, Title } from '../components/ui';
 import { Avatar } from '../components/Avatar';
 import { S } from '../i18n/strings';
-import { LANG } from '../i18n/locale';
-
-/** Türkçe'de "%100", İngilizce'de "100%". */
-const pct = (n: number) => (LANG === 'tr' ? `%${n}` : `${n}%`);
+import * as Clipboard from 'expo-clipboard';
+import ViewShot, { ViewShotRef } from 'react-native-view-shot';
+import { BrandIcon } from '../components/BrandIcon';
+import { BoardCard } from '../components/BoardCard';
+import { medal, pct, rankOf } from '../components/BoardList';
+import { track } from '../backend/analytics';
+import { quizLink } from '../config';
+import { inviteMessage } from '../utils/invite';
+import { shareImage, shareTextWhatsApp } from '../utils/share';
 
 /** Bir çözümün yanlışları — ödüllü reklamdan sonra açılır. */
 function Mismatches({
@@ -31,16 +36,11 @@ function Mismatches({
   quiz: MyQuiz;
   result: QuizResult;
 }) {
-  const questions = questionsForQuiz(quiz.cat, quiz.q);
   const isAnon = quiz.cat === 'anonim';
   const rows: { text: string; correct: string; guessed: string }[] = [];
-  const n = Math.min(quiz.answers.length, questions.length, result.guesses.length);
-  for (let i = 0; i < n; i++) {
-    const g = result.guesses[i];
-    const c = quiz.answers[i];
-    if (g === undefined || g === c) continue;
-    const q = questions[i];
-    if (!q) continue;
+  for (const { question: q, answer: c, index } of quizItems(quiz)) {
+    const g = result.guesses[index];
+    if (g === undefined || g < 0 || g === c) continue;
     rows.push({
       text: guessText(q.textGuess, quiz.name, isAnon),
       correct: q.options[c],
@@ -82,6 +82,87 @@ function SolvedCount({ quiz }: { quiz: MyQuiz }) {
   return <Text style={styles.quizMeta}>{S.solvedCount(count)}</Text>;
 }
 
+/** Linki tekrar gönder: çözülmeyen testin kurtulma yolu (eskiden hiç yoktu). */
+function ResendRow({ quiz }: { quiz: MyQuiz }) {
+  const [copied, setCopied] = useState(false);
+  const link = quizLink(quiz.id);
+  return (
+    <View style={styles.resendRow}>
+      <Pressable
+        onPress={() => {
+          track('test_paylasildi', { cat: quiz.cat, via: 'tekrar_whatsapp' });
+          shareTextWhatsApp(inviteMessage(quiz.cat, quiz.name, link));
+        }}
+        style={({ pressed }) => [styles.resendWa, { opacity: pressed ? 0.8 : 1 }]}
+      >
+        <BrandIcon brand="whatsapp" size={20} color="#06280F" />
+        <Text style={styles.resendWaText}>{S.resend}</Text>
+      </Pressable>
+      <Pressable
+        onPress={() => {
+          Clipboard.setStringAsync(link);
+          track('test_paylasildi', { cat: quiz.cat, via: 'tekrar_kopya' });
+          setCopied(true);
+          setTimeout(() => setCopied(false), 1800);
+        }}
+        style={({ pressed }) => [styles.resendCopy, { opacity: pressed ? 0.7 : 1 }]}
+      >
+        <Text style={styles.resendCopyText}>{copied ? S.copied : S.copyLink}</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+/** Story'lik sıralama kartı + paylaş düğmesi. */
+function BoardShare({ quiz, rows }: { quiz: MyQuiz; rows: { name: string; percent: number }[] }) {
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const ref = useRef<ViewShotRef>(null);
+  const share = async () => {
+    setBusy(true);
+    try {
+      track('test_paylasildi', { cat: quiz.cat, via: 'siralama' });
+      const msg = S.boardShareMsg(quiz.name, quizLink(quiz.id));
+      const uri = await ref.current?.capture?.();
+      if (uri) await shareImage(uri, msg);
+      else await shareTextWhatsApp(msg);
+    } catch (e) {
+      console.log('Sıralama paylaşılamadı:', e);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <View style={{ gap: 10, marginTop: 10 }}>
+      <Pressable
+        onPress={() => setOpen(!open)}
+        style={({ pressed }) => [styles.revealBtn, { marginTop: 0, opacity: pressed ? 0.6 : 1 }]}
+      >
+        <Text style={styles.revealText}>{open ? S.boardHide : S.boardShow}</Text>
+      </Pressable>
+      {open && (
+        <>
+          <View style={styles.boardPreview}>
+            <ViewShot
+              ref={ref}
+              options={{ format: 'png', quality: 1, width: 1080, height: 1920 }}
+              style={{ width: '100%' }}
+            >
+              <BoardCard cat={quiz.cat} name={quiz.name} rows={rows} />
+            </ViewShot>
+          </View>
+          <BigButton
+            label={busy ? S.preparing : S.boardShare}
+            gradient
+            disabled={busy}
+            onPress={share}
+          />
+        </>
+      )}
+    </View>
+  );
+}
+
 function ResultsList({ quiz, isAnon }: { quiz: MyQuiz; isAnon: boolean }) {
   const [results, setResults] = useState<QuizResult[] | null>(null);
   // Hangi sonucun yanlışları açıldı (ödüllü reklam izlendi)
@@ -111,9 +192,12 @@ function ResultsList({ quiz, isAnon }: { quiz: MyQuiz; isAnon: boolean }) {
       <Text style={styles.empty}>{S.noneSolved}</Text>
     );
   }
+  // Sıralamalı testlerde en iyi bilen üstte; diğerlerinde en yeni üstte.
+  const ranked = hasBoard(quiz.cat) && results.length > 1;
+  const list = ranked ? [...results].sort((a, b) => b.percent - a.percent) : results;
   return (
     <View style={{ gap: 8, marginTop: 4 }}>
-      {results.map((r) => {
+      {list.map((r, i) => {
         const name = isAnon ? S.mysteryOne : r.guesserName || S.someone;
         const color =
           r.percent >= 70 ? theme.success : r.percent >= 45 ? '#FFB703' : theme.accent;
@@ -124,6 +208,7 @@ function ResultsList({ quiz, isAnon }: { quiz: MyQuiz; isAnon: boolean }) {
         return (
           <View key={r.id}>
             <View style={styles.resultRow}>
+              {ranked && <Text style={styles.medal}>{medal(rankOf(list, i))}</Text>}
               <Text style={styles.resultName}>{name}</Text>
               <Text style={styles.resultScore}>
                 {r.correct}/{r.total}
@@ -148,6 +233,12 @@ function ResultsList({ quiz, isAnon }: { quiz: MyQuiz; isAnon: boolean }) {
           </View>
         );
       })}
+      {ranked && (
+        <BoardShare
+          quiz={quiz}
+          rows={list.map((r) => ({ name: r.guesserName || S.someone, percent: r.percent }))}
+        />
+      )}
       {results.length >= 50 && (
         <Text style={styles.empty}>{S.showingLast50}</Text>
       )}
@@ -251,6 +342,7 @@ export function MyTestsScreen({
                 {open && (
                   <>
                     <ResultsList quiz={item} isAnon={item.cat === 'anonim'} />
+                    <ResendRow quiz={item} />
                     <Pressable
                       onPress={() => confirmDelete(item.id)}
                       style={({ pressed }) => [
@@ -272,6 +364,36 @@ export function MyTestsScreen({
 }
 
 const styles = StyleSheet.create({
+  medal: { width: 26, textAlign: 'center', color: theme.textDim, fontSize: 16, fontWeight: '800' },
+  boardPreview: {
+    width: '100%',
+    maxWidth: 320,
+    alignSelf: 'center',
+    borderRadius: 22,
+    overflow: 'hidden',
+  },
+  resendRow: { flexDirection: 'row', gap: 10, marginTop: 14 },
+  resendWa: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    backgroundColor: '#25D366',
+    borderRadius: 14,
+    paddingVertical: 12,
+  },
+  resendWaText: { color: '#06280F', fontSize: 14, fontWeight: '900' },
+  resendCopy: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: theme.cardBorder,
+    borderRadius: 14,
+    paddingVertical: 12,
+  },
+  resendCopyText: { color: theme.text, fontSize: 14, fontWeight: '700' },
   empty: {
     color: theme.textDim,
     fontSize: 15,

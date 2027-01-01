@@ -13,15 +13,15 @@ import { LoopCard } from '../components/LoopCard';
 import { S } from '../i18n/strings';
 import { BrandIcon, Brand } from '../components/BrandIcon';
 import { getFunnyResult } from '../data/results';
-import { getCategory } from '../data/categories';
-import { questionsForQuiz, guessText } from '../data/questions';
-import { WEB_BASE_URL } from '../config';
+import { quizItems, guessText } from '../data/questions';
+import { quizLink, WEB_BASE_URL } from '../config';
 import { theme } from '../theme';
 import { Quiz } from '../types';
 import { BigButton, Screen } from '../components/ui';
 import { Confetti } from '../components/Confetti';
 import { DownloadCTA } from '../components/DownloadCTA';
-import { saveResult } from '../backend/quizzes';
+import { Board, getBoard, hasBoard, saveResult } from '../backend/quizzes';
+import { BoardList } from '../components/BoardList';
 import { track } from '../backend/analytics';
 import { showRewarded } from '../ads/ads';
 import { WebAdSlot } from '../ads/WebAdSlot';
@@ -42,6 +42,7 @@ export function ResultScreen({
   guesses = [],
   samePhone = false,
   onRestart,
+  onLoop,
 }: {
   quiz: Quiz;
   correctCount: number;
@@ -51,14 +52,12 @@ export function ResultScreen({
   /** Kurucunun telefonunda oynandı → cihaz başına tek çözüm kuralı dışında. */
   samePhone?: boolean;
   onRestart: () => void;
+  /** "Şimdi sıra sende": aynı ilişki türünde teste doğrudan başlatır. */
+  onLoop: () => void;
 }) {
-  const category = getCategory(quiz.cat);
-  const questions = useMemo(
-    () => questionsForQuiz(quiz.cat, quiz.q),
-    [quiz.cat, quiz.q]
-  );
-  const total = Math.min(quiz.answers.length, questions.length);
-  const percent = Math.round((correctCount / total) * 100);
+  const items = useMemo(() => quizItems(quiz), [quiz]);
+  const total = items.length;
+  const percent = total ? Math.round((correctCount / total) * 100) : 0;
   const isAnon = quiz.cat === 'anonim';
   const who = isAnon ? S.mysteryOne : quiz.name;
 
@@ -70,33 +69,36 @@ export function ResultScreen({
   // Yanlış cevaplanan sorular (tahmin ≠ doğru)
   const wrongList = useMemo(() => {
     const out: { text: string; correct: string; guessed: string }[] = [];
-    for (let i = 0; i < total; i++) {
-      const g = guesses[i];
-      const correctIdx = quiz.answers[i];
-      if (g === undefined || g === correctIdx) continue;
-      const q = questions[i];
-      if (!q) continue;
+    for (const { question: q, answer, index } of items) {
+      const g = guesses[index];
+      if (g === undefined || g < 0 || g === answer) continue;
       out.push({
         text: guessText(q.textGuess, quiz.name, isAnon),
-        correct: q.options[correctIdx],
+        correct: q.options[answer],
         guessed: q.options[g],
       });
     }
     return out;
-  }, [total, guesses, quiz.answers, questions, who]);
+  }, [items, guesses, quiz.name, isAnon]);
 
   const cardRef = useRef<ViewShotRef>(null);
   const [sharing, setSharing] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const [unlocking, setUnlocking] = useState(false);
+  const [board, setBoard] = useState<Board | null>(null);
 
   // Link ile gelinen bir testse sonucu backend'e yaz → sahibine bildirim gider.
   useEffect(() => {
     track('test_cozuldu', { cat: quiz.cat, percent, linkli: !!quizId });
     if (!quizId) return;
-    saveResult(quizId, correctCount, total, guesserName, samePhone, guesses).catch(
-      (e) => console.log('Sonuç kaydedilemedi:', e)
-    );
+    let active = true;
+    saveResult(quizId, correctCount, total, guesserName, samePhone, guesses)
+      .then(() => (hasBoard(quiz.cat) ? getBoard(quizId, percent) : null))
+      .then((b) => active && setBoard(b))
+      .catch((e) => console.log('Sonuç kaydedilemedi:', e));
+    return () => {
+      active = false;
+    };
   }, [quizId, correctCount, total, guesserName, samePhone, guesses]);
 
   // İyi sonuç = mutlu an. Konfeti/kart otursun diye biraz bekleyip
@@ -119,10 +121,17 @@ export function ResultScreen({
   }, [scaleAnim]);
 
   const whose = isAnon ? S.fromTestAnon : S.fromTest(who);
+  // "Sen kaç alırdın?" ancak AYNI teste götürürse anlamlı. Ortak tanıdıkların
+  // olduğu kategorilerde testin kendi linki gider; çift ve aile testleri
+  // başkasına açılmasın diye onlarda ana sayfa linki kalır.
+  const shareLink =
+    quizId && ['grup', 'bff', 'kardes'].includes(quiz.cat)
+      ? quizLink(quizId)
+      : WEB_BASE_URL;
   const shareMessage =
     percent >= 70
-      ? S.resultShareHigh(whose, percent, result.title, WEB_BASE_URL)
-      : S.resultShareLow(whose, percent, result.title, WEB_BASE_URL);
+      ? S.resultShareHigh(whose, percent, result.title, shareLink)
+      : S.resultShareLow(whose, percent, result.title, shareLink);
 
   const captureCard = async (): Promise<string | undefined> => {
     try {
@@ -151,8 +160,8 @@ export function ResultScreen({
       setSharing(true);
       track('sonuc_paylasildi', { cat: quiz.cat, via: 'instagram', percent });
       const uri = await captureCard();
-      if (uri) await shareToInstagramStory(uri, shareMessage);
-      else await openInstagram(WEB_BASE_URL);
+      if (uri) await shareToInstagramStory(uri, shareMessage, shareLink);
+      else await openInstagram(shareLink);
     } finally {
       setSharing(false);
     }
@@ -178,7 +187,7 @@ export function ResultScreen({
       track('sonuc_paylasildi', { cat: quiz.cat, via: 'tiktok', percent });
       const uri = await captureCard();
       if (uri) await shareImage(uri, shareMessage);
-      else await openTikTok(WEB_BASE_URL);
+      else await openTikTok(shareLink);
     } finally {
       setSharing(false);
     }
@@ -252,6 +261,15 @@ export function ResultScreen({
           />
         </View>
 
+        {board && (
+          <BoardList
+            board={board}
+            targetName={who}
+            myName={guesserName}
+            myPercent={percent}
+          />
+        )}
+
         {/* Yanlış cevapları göster (ödüllü reklam) */}
         {wrongList.length > 0 && !revealed && (
           <>
@@ -281,7 +299,7 @@ export function ResultScreen({
         {/* VİRAL DÖNGÜ: birinin testini çözdüysen (quizId), şimdi seni
             teste sokan bir "sıra sende" kancası — alan kişi de kurucu olur. */}
         {quizId && (
-          <LoopCard targetName={isAnon ? S.loopTargetThey : who} onPress={onRestart} />
+          <LoopCard targetName={isAnon ? S.loopTargetThey : who} onPress={onLoop} />
         )}
 
         <View style={{ height: 12 }} />

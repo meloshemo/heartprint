@@ -55,11 +55,13 @@ export function useInitialQuiz(): {
             // Huninin en üstü: link gerçekten açıldı (bitirilmese de sayılır)
             track('link_acildi', { cat: quiz.cat });
             if (solved) {
+              setNotFound(false);
               // Bu cihaz bu testi zaten çözmüş — "bulunamadı" değil, ayrı mesaj
               setAlreadySolved(true);
               return;
             }
             setNotFound(false);
+            setAlreadySolved(false);
             setData({ quiz, quizId: code });
             return;
           }
@@ -98,12 +100,20 @@ export function useInitialQuiz(): {
         if (active) setPending(false);
       });
 
-    const sub = Linking.addEventListener('url', ({ url }) => {
-      open(url).catch(() => {});
-    });
+    // YALNIZCA NATIVE. expo-linking web'de 'url' olayını window 'message'
+    // olayına bağlar: sayfaya gelen her postMessage (tarayıcı eklentisi,
+    // gömülü tarayıcı, Firebase) aynı linki baştan yüklüyordu. Testi bitiren
+    // kişi sonucunu görürken "zaten çözdün" ekranına atılıyordu ve
+    // link_acildi sayısı şişiyordu (2026-11/12 verisi bu yüzden güvenilmez).
+    const sub =
+      Platform.OS === 'web'
+        ? null
+        : Linking.addEventListener('url', ({ url }) => {
+            open(url).catch(() => {});
+          });
     return () => {
       active = false;
-      sub.remove();
+      sub?.remove();
     };
   }, []);
 

@@ -31,6 +31,7 @@ const EMOJI = {
   kardes: '🧬',
   eski: '💔',
   anonim: '🕵️',
+  grup: '🏆',
 };
 
 let cachedHtml = null;
@@ -114,6 +115,17 @@ function buildCopy(meta) {
       : {
           title: 'Biri seni test ediyor ' + emoji,
           desc: 'Adını vermeden sana bir test bıraktı. Çöz, onu ne kadar tanıdığını gör.',
+        };
+  }
+  if (name && cat === 'grup') {
+    return en
+      ? {
+          title: 'Who knows ' + name + ' best? ' + emoji,
+          desc: '12 questions, one ranking. Play, then see where you land in the group. No download.',
+        }
+      : {
+          title: name + ' soruyor: beni en iyi kim tanıyor? ' + emoji,
+          desc: '12 soru, tek sıralama. Çöz, grupta kaçıncı olduğunu gör. İndirme yok.',
         };
   }
   if (name) {

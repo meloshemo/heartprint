@@ -10,7 +10,9 @@ import { PlayQuizScreen } from './src/screens/PlayQuizScreen';
 import { ResultScreen } from './src/screens/ResultScreen';
 import { MyTestsScreen } from './src/screens/MyTestsScreen';
 import { LinkErrorScreen } from './src/screens/LinkErrorScreen';
-import { Category, Quiz } from './src/types';
+import { Category, CategoryId, Quiz } from './src/types';
+import { getCategory } from './src/data/categories';
+import { runBackGuard } from './src/utils/backGuard';
 import { useInitialQuiz } from './src/utils/useInitialQuiz';
 import { useNotificationNav } from './src/utils/useNotificationNav';
 import { SmartBanner } from './src/components/SmartBanner';
@@ -19,6 +21,10 @@ import { Screen } from './src/components/ui';
 import { S } from './src/i18n/strings';
 import { theme } from './src/theme';
 import { initAds, maybeShowInterstitial } from './src/ads/ads';
+
+// Çözen kişi aynı ilişki türünde karşılık verebilir mi? Anne/baba testini çözen
+// kişi ebeveyndir, anonimde ilişki belli değil: onlar ana ekrandan seçer.
+const LOOP_CATS: CategoryId[] = ['sevgili', 'bff', 'kardes', 'eski', 'grup'];
 
 type Route =
   | { name: 'home' }
@@ -96,6 +102,7 @@ export default function App() {
   // Donanım geri tuşu: ana ekran değilse uygulamadan çıkmak yerine ana ekrana dön
   useEffect(() => {
     const onBack = () => {
+      if (runBackGuard()) return true;
       if (route.name !== 'home') {
         setRoute({ name: 'home' });
         return true; // geri tuşunu biz ele aldık
@@ -168,6 +175,7 @@ export default function App() {
         <PlayQuizScreen
           quiz={route.quiz}
           invited={route.invited}
+          samePhone={route.samePhone}
           onDone={async (correctCount, guesserName, guesses) => {
             const q = route.quiz;
             const qid = route.quizId;
@@ -196,6 +204,13 @@ export default function App() {
           guesses={route.guesses}
           samePhone={route.samePhone}
           onRestart={() => setRoute({ name: 'home' })}
+          onLoop={() =>
+            setRoute(
+              LOOP_CATS.includes(route.quiz.cat) && !route.samePhone
+                ? { name: 'create', category: getCategory(route.quiz.cat) }
+                : { name: 'home' }
+            )
+          }
         />
       )}
       {route.name === 'myTests' && (

@@ -108,7 +108,7 @@ const PAGES = [
       'Sorular hazır gelir; sen sadece kendi cevabını işaretlersin. Sevgilin, annen, baban, kardeşin, en yakın arkadaşın ve hatta eski sevgilin için ayrı soru setleri var. Her testte sorular havuzdan rastgele seçilir, yani iki test birbirinin aynısı olmaz.',
     ],
     ids: [41, 56, 62, 905, 911, 913],
-    faq: [['Soruları ben mi yazıyorum?', 'Hayır, 400\'den fazla hazır soru var. Sen kategoriyi seçersin, 12 soru rastgele gelir ve her birinde kendi cevabını işaretlersin.']],
+    faq: [['Soruları ben mi yazıyorum?', 'Hayır, 500\'den fazla hazır soru var. Sen kategoriyi seçersin, 12 soru rastgele gelir ve her birinde kendi cevabını işaretlersin.']],
   },
   {
     lang: 'tr', slug: 'sevgili-testi', nav: 'Sevgili testi',
@@ -129,10 +129,22 @@ const PAGES = [
     h1: 'Arkadaşlık testi: kankan seni ne kadar tanıyor?',
     intro: [
       'Mezara kadar mı, yoksa sadece Instagram arkadaşı mı? Arkadaşlık testi bunu acımasızca ortaya çıkarıyor. Gizli zevkini, grupta hangi rolde olduğunu, kötü gününde ne yaptığını gerçekten biliyor mu?',
-      'Linki tek bir kişiye de atabilirsin, arkadaş grubuna da. Aynı testi birden fazla kişi çözebilir; kimin seni daha iyi tanıdığını "Testlerim" bölümünde yan yana görürsün.',
+      'Linki tek bir kişiye de atabilirsin, arkadaş grubuna da. Aynı testi birden fazla kişi çözebilir; testi bitiren herkes kaçıncı sırada olduğunu görür.',
     ],
     ids: [403, 406, 442, 444, 445, 440],
     faq: [['Aynı testi birden fazla arkadaşım çözebilir mi?', 'Evet. Linki gruba atabilirsin; her arkadaşın kendi telefonundan çözer ve hepsinin puanını ayrı ayrı görürsün.']],
+  },
+  {
+    lang: 'tr', slug: 'arkadas-grubu-testi', nav: 'Arkadaş grubu testi',
+    title: 'Arkadaş Grubu Testi: Seni En İyi Kim Tanıyor?',
+    desc: 'Testi gruba at, herkes çözsün, sıralama çıksın. Arkadaş grubunda seni en iyi kim tanıyor, puanlarıyla gör. Ücretsiz ve indirmesiz.',
+    h1: 'Arkadaş grubu testi: seni en iyi kim tanıyor?',
+    intro: [
+      'Her grupta "seni en iyi ben tanıyorum" diyen en az iki kişi vardır. Bu test tartışmayı bitiriyor: 12 soruyu sen cevaplıyorsun, linki gruba atıyorsun, çözen herkes kaçıncı sırada olduğunu görüyor.',
+      'Sorular grup hâllerine göre yazıldı: plan yapılınca kim kayboluyor, hesap gelince kim telefonla konuşmaya başlıyor, "geldim" deyip kim yarım saat sonra geliyor. Sonunda sıralamayı Story kartı olarak paylaşabilirsin.',
+    ],
+    ids: [802, 803, 809, 814, 804, 824],
+    faq: [['Kaç kişi çözebilir?', 'Sınır yok. Herkes kendi telefonundan bir kez çözer, ilk 10 kişi sıralamada görünür.']],
   },
   {
     lang: 'tr', slug: 'anne-testi', nav: 'Anne testi',
@@ -204,7 +216,7 @@ const PAGES = [
       'The questions are ready-made, so you only pick your own answers. There are separate sets for your partner, mom, dad, sibling, best friend and even your ex, and each quiz draws a random mix so no two are the same.',
     ],
     ids: [41, 56, 62, 905, 911, 913],
-    faq: [['Do I write the questions myself?', 'No. There are over 400 ready-made questions. You choose a category, 12 are picked at random, and you mark your own answer on each.']],
+    faq: [['Do I write the questions myself?', 'No. There are over 500 ready-made questions. You choose a category, 12 are picked at random, and you mark your own answer on each.']],
   },
   {
     lang: 'en', slug: 'en/couples-quiz', nav: 'Couples quiz',
@@ -229,6 +241,18 @@ const PAGES = [
     ],
     ids: [403, 406, 442, 444, 445, 440],
     faq: [['Can several friends take the same quiz?', 'Yes. Drop the link in a group chat; everyone takes it on their own phone and you see each score separately.']],
+  },
+  {
+    lang: 'en', slug: 'en/friend-group-quiz', nav: 'Friend group quiz',
+    title: 'Friend Group Quiz: Who Knows You Best?',
+    desc: 'Drop one link in the group chat. Everyone plays, a ranking comes out, and you find out who knows you best. Free, no download.',
+    h1: 'Friend group quiz: who knows you best?',
+    intro: [
+      'Every group has at least two people who claim they know you best. This quiz settles it: you answer 12 questions, drop the link in the chat, and everyone who plays sees where they rank.',
+      'The questions are about group life: who vanishes when plans are made, who takes a phone call when the bill arrives, who says "here" and shows up half an hour later. At the end you can share the ranking as a Story card.',
+    ],
+    ids: [802, 803, 809, 814, 804, 824],
+    faq: [['How many people can play?', 'As many as you like. Everyone plays once on their own phone, and the top 10 appear in the ranking.']],
   },
 ];
 

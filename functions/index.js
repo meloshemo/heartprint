@@ -8,8 +8,9 @@ const db = getFirestore();
 const expo = new Expo();
 
 /**
- * DEVRE DIŞI: yerini api/notify.js aldı (ücretli Firebase planı istemiyor).
- * Tekrar deploy edilirse bildirim iki kez gider.
+ * YALNIZCA ESKİ SÜRÜMLER İÇİN. Yeni sürümler bildirimi api/notify.js ile
+ * gönderir ve sonuca notify: 'api' yazar; o kayıtlar burada atlanır, yoksa
+ * bildirim iki kez gider. Mağazadaki eski sürümler bitince silinebilir.
  *
  * Biri bir testi çözünce (results alt-koleksiyonuna yeni doküman) tetiklenir:
  *  1. Testin playCount sayacını artırır.
@@ -26,6 +27,7 @@ exports.onQuizResult = onDocumentCreated(
     const snap = event.data;
     if (!snap) return;
     const result = snap.data();
+    if (result.notify === 'api') return;
     const { quizId } = event.params;
 
     const quizRef = db.doc(`quizzes/${quizId}`);

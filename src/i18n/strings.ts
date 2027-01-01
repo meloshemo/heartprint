@@ -1,4 +1,9 @@
+import { Platform } from 'react-native';
+import { guessText } from '../data/questions';
 import { LANG } from './locale';
+
+// Web'de ne reklam ne de bildirim var; metin olmayan şeyi vaat etmesin.
+const WEB = Platform.OS === 'web';
 
 // Tüm arayüz metinleri tek yerde, iki dilde. S = cihaz diline göre seçilen sözlük.
 const tr = {
@@ -7,6 +12,9 @@ const tr = {
   homeTagline: 'Seni gerçekten tanıyorlar mı?',
   myTests: 'Testlerim',
   newResults: (n: number) => `👀 ${n} yeni sonuç var, kim çözdü gör`,
+  heroTitle: 'Seni en iyi kim tanıyor?',
+  heroSub: 'Testi gruba at. Herkes çözsün, sıralama çıksın.',
+  heroBtn: 'Grup testi yap →',
   gotCode: '🎯 Sana test mi gönderildi? Kodu gir',
   privacy: 'Gizlilik Politikası',
   // Create
@@ -32,10 +40,19 @@ const tr = {
   openingTest: 'Test açılıyor...',
   startQuiz: 'Teste Başla 🚀',
   playHint: 'Yanlışların sonunda tek tek ortaya çıkacak, iyi düşün 😌',
+  swapQuestion: '🔄 Bu soruyu değiştir',
+  leaveTitle: 'Testten çıkılsın mı?',
+  leaveSub: 'Çıkarsan verdiğin cevaplar silinir.',
+  leaveStay: 'Devam et',
+  leaveGo: 'Çık',
+  finishSubBoard: (who: string) =>
+    `Adını yaz, ${who} kimin çözdüğünü görsün. Adın bu testin sıralamasında da görünür.`,
   // Share
   shareReady: 'Test hazır! 🎉',
   shareSub: (toWhom: string) =>
-    `Linki ${toWhom} at. Çözdüğü an sana bildirim gelir, sonucunu görürsün.`,
+    WEB
+      ? `Linki ${toWhom} at. Kim çözdü, kaç aldı, "Testlerim"de görürsün.`
+      : `Linki ${toWhom} at. Biri çözdüğü an sana bildirim gelir, sonucunu görürsün.`,
   sendWhatsApp: "WhatsApp'ta Gönder",
   shareMore: 'Diğer',
   shareNoInstall: 'Tarayıcıda açılır, karşı tarafın hiçbir şey indirmesi gerekmez.',
@@ -49,12 +66,14 @@ const tr = {
   playSamePhone: '📱 Aynı Telefonda Oyna',
   shareMsgAnon: (link: string) =>
     `🤫 Biri seni ne kadar tanıdığını merak ediyor... Kim olduğunu söylemeyeceğiz! Linke tıkla ve teste başla 👇\n\n${link}`,
+  shareMsgGroup: (name: string, link: string) =>
+    `🏆 ${name} soruyor: beni en iyi kim tanıyor? 12 soru, sonunda sıralama çıkıyor 👇\n\n${link}`,
   shareMsg: (name: string, emoji: string, link: string) =>
     `${emoji} ${name} seni test ediyor: Beni ne kadar tanıyorsun? Linke tıkla ve gör 👇\n\n${link}`,
   // Result
   shareCard: '📸 Story Kartını Paylaş',
   preparing: 'Hazırlanıyor...',
-  revealWrong: (n: number) => `🔍 Hangi ${n} soruda yanıldı? (reklam izle)`,
+  revealWrong: (n: number) => `🔍 Hangi ${n} soruda yanıldı?${WEB ? '' : ' (reklam izle)'}`,
   adLoading: 'Reklam yükleniyor...',
   mismatches: 'Uyuşmayan cevaplar 🔍',
   correctLabel: '✅ Doğru: ',
@@ -67,6 +86,18 @@ const tr = {
     `${whose} %${pct} aldım 💀 "${title}" Sen daha iyisini yap: ${link}`,
   fromTestAnon: 'Gizemli birinin testinden',
   fromTest: (who: string) => `${who} testinden`,
+  // Sıralama
+  boardTitle: (who: string) => guessText("{name}'i en iyi kim tanıyor?", who, false),
+  boardRank: (r: number, t: number) => `${t} kişi arasında ${r}. sıradasın.`,
+  boardFirst: 'İlk çözen sensin. Bakalım yerini koruyabilecek misin?',
+  boardYou: 'sen',
+  boardCount: (n: number) => `${n} kişi çözdü`,
+  boardHook: 'Sen kaçıncı olurdun? 👀',
+  boardShow: '🏆 Sıralama kartını aç',
+  boardHide: 'Kartı kapat',
+  boardShare: '📸 Sıralamayı Paylaş',
+  boardShareMsg: (who: string, link: string) =>
+    `🏆 ${guessText("{name}'i en iyi kim tanıyor?", who, false)} Sıralama belli oldu. Sen kaçıncı olurdun? ${link}`,
   // Loop card
   loopTitle: 'Şimdi sıra sende 🔥',
   loopSub: (target: string) =>
@@ -95,12 +126,13 @@ const tr = {
   // My tests
   myTestsTitle: 'Testlerim 📊',
   myTestsSub: 'Oluşturduğun testleri kim çözdü, kaç aldı, hepsi burada.',
-  noneSolved: 'Henüz kimse çözmedi. Linki paylaşmaya devam et 👀',
+  noneSolved: 'Henüz kimse çözmedi. Linki aşağıdan tekrar gönderebilirsin 👀',
   noMismatches: 'Bu kişi hiç yanılmamış 👏',
   showingLast50: 'Son 50 çözüm gösteriliyor.',
   noTests: 'Henüz test oluşturmadın. Ana ekrandan bir kategori seçip başla!',
   loadFailed: 'Testler yüklenemedi. İnternet bağlantını kontrol et.',
   solvedCount: (n: number) => `${n} kişi çözdü`,
+  resend: 'Tekrar gönder',
   deleteTest: '🗑 Testi sil',
   deleteConfirm: 'Bu test ve "kim çözdü" kayıtları kalıcı olarak silinecek. Emin misin?',
   deleteCancel: 'Vazgeç',
@@ -135,6 +167,9 @@ const en: typeof tr = {
   homeTagline: 'Do they really know you?',
   myTests: 'My Tests',
   newResults: (n) => `👀 ${n} new ${n === 1 ? 'result' : 'results'}. See who played`,
+  heroTitle: 'Who knows you best?',
+  heroSub: 'Drop it in the group chat. Everyone plays, a ranking comes out.',
+  heroBtn: 'Make a group test →',
   gotCode: '🎯 Got a test sent to you? Enter the code',
   privacy: 'Privacy Policy',
   createNameTitle: "What's your name?",
@@ -158,9 +193,18 @@ const en: typeof tr = {
   openingTest: 'Opening the test...',
   startQuiz: 'Start the quiz 🚀',
   playHint: 'Your misses are revealed one by one at the end. Think it through 😌',
+  swapQuestion: '🔄 Swap this question',
+  leaveTitle: 'Leave the test?',
+  leaveSub: 'If you leave, your answers are lost.',
+  leaveStay: 'Keep going',
+  leaveGo: 'Leave',
+  finishSubBoard: (who) =>
+    `Add your name so ${who} knows who played. It also shows in this test's ranking.`,
   shareReady: 'Your test is ready! 🎉',
   shareSub: (toWhom) =>
-    `Send the link to your ${toWhom}. You get notified the moment they finish.`,
+    WEB
+      ? `Send the link to your ${toWhom}. See who played and their score in My Tests.`
+      : `Send the link to your ${toWhom}. You get notified the moment they finish.`,
   sendWhatsApp: 'Send on WhatsApp',
   shareMore: 'More',
   shareNoInstall: 'Opens in the browser. They do not need to install anything.',
@@ -174,11 +218,13 @@ const en: typeof tr = {
   playSamePhone: '📱 Play on This Phone',
   shareMsgAnon: (link) =>
     `🤫 Someone wants to know how well you know them... and they won't say who! Tap the link and start 👇\n\n${link}`,
+  shareMsgGroup: (name, link) =>
+    `🏆 ${name} asks: who knows me best? 12 questions, and a ranking at the end 👇\n\n${link}`,
   shareMsg: (name, emoji, link) =>
     `${emoji} ${name} is testing you: how well do you know me? Tap the link and find out 👇\n\n${link}`,
   shareCard: '📸 Share Story Card',
   preparing: 'Preparing...',
-  revealWrong: (n) => `🔍 Which ${n} did they miss? (watch an ad)`,
+  revealWrong: (n) => `🔍 Which ${n} did they miss?${WEB ? '' : ' (watch an ad)'}`,
   adLoading: 'Loading ad...',
   mismatches: 'Mismatched answers 🔍',
   correctLabel: '✅ Correct: ',
@@ -191,6 +237,17 @@ const en: typeof tr = {
     `Got ${pct}% on ${whose} 💀 "${title}" Beat that: ${link}`,
   fromTestAnon: "a mystery person's test",
   fromTest: (who) => `${who}'s test`,
+  boardTitle: (who) => `Who knows ${who} best?`,
+  boardRank: (r, t) => `You are number ${r} out of ${t}.`,
+  boardFirst: 'You are the first to play. Can you keep the top spot?',
+  boardYou: 'you',
+  boardCount: (n) => `${n} ${n === 1 ? 'person' : 'people'} played`,
+  boardHook: 'Where would you land? 👀',
+  boardShow: '🏆 Open the ranking card',
+  boardHide: 'Close the card',
+  boardShare: '📸 Share the Ranking',
+  boardShareMsg: (who, link) =>
+    `🏆 The ranking is in: who knows ${who} best? Where would you land? ${link}`,
   loopTitle: 'Now it\'s your turn 🔥',
   loopSub: (target) =>
     `Make your own test and send it. See how well ${target} would score on you.`,
@@ -214,12 +271,13 @@ const en: typeof tr = {
   cardHook2: 'How well do they know you? 👀',
   myTestsTitle: 'My Tests 📊',
   myTestsSub: 'Who solved your tests and how they scored, all here.',
-  noneSolved: 'No one has solved it yet. Keep sharing the link 👀',
+  noneSolved: 'No one has solved it yet. You can send the link again below 👀',
   noMismatches: 'They got every single one right 👏',
   showingLast50: 'Showing the last 50 plays.',
   noTests: "You haven't made a test yet. Pick a category on the home screen to start!",
   loadFailed: 'Could not load your tests. Check your connection.',
   solvedCount: (n) => `${n} solved it`,
+  resend: 'Send again',
   deleteTest: '🗑 Delete test',
   deleteConfirm: 'This test and its "who solved" records will be permanently deleted. Sure?',
   deleteCancel: 'Cancel',

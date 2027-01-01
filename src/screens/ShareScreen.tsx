@@ -27,10 +27,12 @@ import {
   Card,
   FadeIn,
   Screen,
+  ScrollBody,
   Subtitle,
   Title,
 } from '../components/ui';
 import { S } from '../i18n/strings';
+import { inviteMessage } from '../utils/invite';
 import { markHasTests } from '../utils/newResults';
 import { BrandIcon, Brand } from '../components/BrandIcon';
 
@@ -44,7 +46,6 @@ export function ShareScreen({
   onBack: () => void;
 }) {
   const category = getCategory(quiz.cat);
-  const isAnon = quiz.cat === 'anonim';
   const [link, setLink] = useState<string | null>(null);
   // Backend'e kaydedilen testin kısa ID'si (aynı telefonda çözünce de sonuç
   // kaydı bu ID ile Testlerim'e düşsün). Base64 yedekte null kalır.
@@ -81,9 +82,7 @@ export function ShareScreen({
     };
   }, [quiz]);
 
-  const message = isAnon
-    ? S.shareMsgAnon(link ?? '')
-    : S.shareMsg(quiz.name, category.emoji, link ?? '');
+  const message = inviteMessage(quiz.cat, quiz.name, link ?? '');
 
   const copy = () => {
     if (!link) return;
@@ -98,6 +97,7 @@ export function ShareScreen({
   return (
     <Screen>
       <BackLink onPress={onBack} />
+      <ScrollBody>
       <FadeIn>
         <Title>{S.shareReady}</Title>
         <Subtitle>{S.shareSub(category.toWhom)}</Subtitle>
@@ -192,6 +192,7 @@ export function ShareScreen({
           <Text style={styles.samePhoneText}>{S.samePhoneLink}</Text>
         </Pressable>
       </FadeIn>
+      </ScrollBody>
     </Screen>
   );
 }

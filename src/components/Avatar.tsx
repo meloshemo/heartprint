@@ -22,6 +22,7 @@ export const GRAD: Record<CategoryId, [string, string]> = {
   kardes: ['#7C93FF', '#3B4FD8'],
   eski: ['#AAB2C0', '#5C6B7A'],
   anonim: ['#2BE5A8', '#087F5B'],
+  grup: ['#FFA24D', '#D9480F'],
 };
 const SKIN = '#FFD8B8';
 const SKIN2 = '#E8B48C';
@@ -172,6 +173,30 @@ function Character({ cat }: { cat: CategoryId }) {
           </G>
         </>
       );
+    case 'grup':
+      return (
+        <>
+          {/* Taç: ortadaki birinci */}
+          <Path d="M 45,27 L 43,12 L 52,19 L 60,9 L 68,19 L 77,12 L 75,27 Z" fill="#FFD84D" />
+          <G transform="translate(-4, 14)">
+            <Head cx={32} cy={62} r={17} skin={SKIN2} />
+            <Path d="M 15,61 a 17 17 0 0 1 34 0 v -5 a 17 17 0 0 0 -34 0 z" fill="#1E1E28" />
+            <Eyes cx={32} cy={61} d={9} r={2.3} />
+            <Smile cx={32} cy={69} w={9} />
+          </G>
+          <G transform="translate(4, 14)">
+            <Head cx={88} cy={62} r={17} />
+            <Path d="M 71,64 c -2,-18 6,-22 17,-22 c 11,0 19,4 17,22 l -4,-2 c 0,-10 -5,-13 -13,-13 c -8,0 -13,3 -13,13 z" fill="#8A4B24" />
+            <Eyes cx={88} cy={61} d={9} r={2.3} />
+            <Smile cx={88} cy={69} w={9} />
+          </G>
+          <Head cx={60} cy={54} r={22} />
+          <Path d="M 38,52 a 22 22 0 0 1 44 0 v -5 a 22 22 0 0 0 -44 0 z" fill={HAIR} />
+          <Eyes cx={60} cy={53} d={12} r={2.8} />
+          <Smile cx={60} cy={63} w={13} />
+          <Blush cx={60} cy={60} />
+        </>
+      );
     case 'anonim':
       return (
         <>
@@ -188,7 +213,7 @@ function Character({ cat }: { cat: CategoryId }) {
 
 /** Kategoriye özel, gradyanlı yuvarlak karo içinde karakter avatarı. */
 export function Avatar({ cat, size = 56 }: { cat: CategoryId; size?: number }) {
-  const [c0, c1] = GRAD[cat];
+  const [c0, c1] = GRAD[cat] ?? GRAD.sevgili;
   const gid = `av_${cat}`;
   const radius = size * 0.23;
   return (

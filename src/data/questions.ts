@@ -1,4 +1,4 @@
-import { CategoryId, Question } from '../types';
+import { CategoryId, Question, Quiz } from '../types';
 import { LANG } from '../i18n/locale';
 import { SHARED_EN, SPECIFIC_EN } from './questions.en';
 
@@ -130,6 +130,20 @@ const SHARED_TR: Question[] = [
   { id: 912, text: 'Zombi kıyameti başlasa ilk ne yaparım?', textGuess: 'Zombi kıyametinde {name} ne yapar?', options: ['Plan yapar, lider olur', 'Markete koşar', 'Evde kilitlenir', 'İlk on dakikada gider'] },
   { id: 913, text: 'Beni bir yemeğe benzetsen?', textGuess: '{name} hangi yemek olurdu?', options: ['Mercimek çorbası, herkes sever', 'Acılı adana, dozu tutturmak zor', 'Sushi, ya seversin ya nefret', 'Simit, her yerde ve güvenilir'] },
   { id: 914, text: 'Telefonuma el konsa en çok neye utanırdım?', textGuess: '{name} telefonunda en çok neye utanır?', options: ['Arama geçmişi', 'Galerinin dibi', 'Notlar', 'İzleme geçmişi'] },
+  { id: 915, text: 'Asansöre tanımadığım biri binse?', textGuess: 'Asansöre yabancı biri binse {name} ne yapar?', options: ['Telefona bakar, şebeke yokken bile', 'Kat numaralarını izler', 'Havadan sudan konuşur', 'İner, merdivenden çıkar'] },
+  { id: 916, text: 'Sesli mesajım ne kadar sürer?', textGuess: '{name} ne uzunlukta sesli mesaj atar?', options: ['3 saniye, "tamam"', '1 dakika, derli toplu', '7 dakika, podcast gibi', 'Hiç atmaz, yazar'] },
+  { id: 917, text: 'Galerimde en çok ne var?', textGuess: '{name} galerisinde en çok ne saklıyor?', options: ['Ekran görüntüleri', 'Aynı pozdan 40 tane', 'Yemek ve kedi', 'Hiç bakılmamış videolar'] },
+  { id: 918, text: 'Buzdolabını neden açarım?', textGuess: '{name} buzdolabını en çok neden açar?', options: ['Acıktığı için', 'Canı sıkıldığı için', 'Beş dakikada bir, belki değişmiştir', 'Başkasının yemeğine bakmak için'] },
+  { id: 919, text: 'Yolda kaybolsam?', textGuess: '{name} yolda kaybolsa ne yapar?', options: ['Haritayı ters çevirir', 'Hemen birine sorar', 'Kaybolduğunu kabul etmez', 'Birini arar, "nerdeyim ben"'] },
+  { id: 920, text: 'Market listesiyle aram nasıl?', textGuess: '{name} markete nasıl gider?', options: ['Listeyle, tek tek çizer', 'Listeyi evde unutur', 'Bir şey almaya girer, üç poşetle çıkar', 'Sadece indirimlere bakar'] },
+  { id: 921, text: 'Birinin adını unutsam?', textGuess: '{name} birinin adını unutsa ne yapar?', options: ['"Canım" diyerek idare eder', 'Açıkça sorar', 'Başkasına söyletmeye çalışır', 'O kişiden kaçar'] },
+  { id: 922, text: 'Karaoke gecesinde ben?', textGuess: '{name} karaokede ne yapar?', options: ['Mikrofonu bırakmaz', 'Zorla çıkar, sonra inmez', 'Masadan alkışlar', 'O an tuvalete gider'] },
+  { id: 923, text: 'Bavulumu ne zaman hazırlarım?', textGuess: '{name} bavulunu ne zaman hazırlar?', options: ['Bir hafta önce, listeyle', 'Bir gece önce', 'Taksi kapıdayken', 'Hazırlar ama hepsi yanlış kıyafet'] },
+  { id: 924, text: 'Film izlerken ben?', textGuess: '{name} film izlerken nasıldır?', options: ['Sürekli soru sorar', 'Yirminci dakikada uyur', 'Katili ilk sahnede bulur', 'Telefondan özetini okur'] },
+  { id: 925, text: 'Evde böcek görsem?', textGuess: '{name} evde böcek görse ne yapar?', options: ['Bardakla alıp dışarı bırakır', 'Terlikle dalar', 'Odayı ona bırakır', 'Bağırıp birini çağırır'] },
+  { id: 926, text: 'Sınavdan ya da mülakattan çıkınca ne derim?', textGuess: '{name} sınavdan çıkınca ne der?', options: ['"Çok kötüydü", sonra en yükseği alır', '"Süperdi", sonra sonuç gelir', '"Konuşmak istemiyorum"', '"Sen üçüncüye ne dedin?"'] },
+  { id: 927, text: 'Beni bir hava durumuna benzetsen?', textGuess: '{name} nasıl bir hava olurdu?', options: ['Güneşli ama yanında hırka iste', 'Ani sağanak, on dakikada biter', 'Hafif rüzgâr, kimseyi yormaz', 'Kar tatili, gelince herkes sevinir'] },
+  { id: 928, text: 'Beni bir ulaşım aracına benzetsen?', textGuess: '{name} hangi ulaşım aracı olurdu?', options: ['Dolmuş, herkese yer var', 'Gece otobüsü, geç ama gelir', 'Hızlı tren, yetişmek zor', 'Bisiklet, kendi yolunda'] },
 ];
 
 // --- Kategoriye özel havuzlar ---
@@ -183,6 +197,12 @@ const SPECIFIC_TR: Record<CategoryId, Question[]> = {
     { id: 144, text: 'İlişkide benim rolüm ne?', textGuess: 'İlişkide {name} hangi rolde?', options: ['Her şeyi toparlayan', 'Sürekli acıkan', 'Plan yapan', 'Yük olan ama tatlı'] },
     { id: 145, text: 'Kavgamız bir film sahnesi olsa?', textGuess: '{name} ile sevgilisinin kavgası hangi sahne olurdu?', options: ['Sessiz bakışma', 'Kapı çarpma', 'Yağmurda özür dileme', 'Komedi, beş dakikada biter'] },
     { id: 146, text: 'Sevgilim beni bir emojiyle anlatsa?', textGuess: 'Sevgilisi {name} için hangi emojiyi seçerdi?', options: ['🥹', '😤', '🤡', '🧸'] },
+    { id: 147, text: 'Sevgilimin telefonuna mesaj gelse?', textGuess: 'Sevgilisine mesaj gelince {name} ne yapar?', options: ['Hiç bakmaz', 'Göz ucuyla bakar', '"Kimmiş?" diye sorar', 'Uzatır, "sana yazmışlar" der'] },
+    { id: 148, text: 'Yorganı gece kim çeker?', textGuess: '{name} gece yorganı ne yapar?', options: ['Hepsini kendine sarar', 'Üşür ama söylemez', 'Kendi yorganıyla gelir', 'Ayağıyla yere atar'] },
+    { id: 149, text: 'Sevgilim yeni saç kestirse ne zaman fark ederim?', textGuess: '{name} sevgilisinin yeni saçını ne zaman fark eder?', options: ['Kapıdan girer girmez', 'İki saat sonra', '"Fark ettin mi?" diye sorulunca', 'Ertesi hafta fotoğrafta'] },
+    { id: 150, text: 'Son patates kızartması kalsa?', textGuess: 'Son patates kızartmasını {name} ne yapar?', options: ['Sevgilisine bırakır', 'İkiye böler', 'Sohbet ederken yer', '"Yer misin?" der, cevabı beklemez'] },
+    { id: 151, text: 'Sevgilim ailesiyle yemeğe çağırsa?', textGuess: '{name} sevgilisinin ailesiyle yemekte nasıldır?', options: ['Üç kıyafet değiştirir', 'İlk dakikada kaynaşır', 'Sadece "elinize sağlık" der', 'Bulaşığa yardım eder, puan toplar'] },
+    { id: 152, text: 'İlişkimiz bir uygulama olsa?', textGuess: '{name} ile sevgilisi bir uygulama olsa?', options: ['Harita, sürekli yeniden rota çizer', 'Yemek uygulaması, hep ne yesek', 'Müzik listesi, aynı şarkı dönüyor', 'Notlar, kimse kimseye haber vermiyor'] },
   ],
   anne: [
     { id: 201, text: 'Annemden en çok gizlediğim şey?', textGuess: "{name}'in annesinden en çok gizlediği?", options: ['Harcadığı para', 'İlişkileri', 'Notları / işi', 'Nereye gittiği'] },
@@ -233,6 +253,12 @@ const SPECIFIC_TR: Record<CategoryId, Question[]> = {
     { id: 244, text: 'Annemin gözünde ben kaç yaşındayım?', textGuess: 'Annesinin gözünde {name} kaç yaşında?', options: ['Yedi', 'On beş', 'Yaşımda ama hâlâ çocuk', 'Benden büyük, akıl danışıyor'] },
     { id: 245, text: 'Annem beni tarif ederken ilk cümlesi?', textGuess: 'Annesi {name} için ilk ne der?', options: ['Çok çalışkandır', 'Hiç laf dinlemez', 'Karnı hep açtır', 'Uykucudur'] },
     { id: 246, text: 'Annemin bir süper gücü olsa?', textGuess: 'Annesinin süper gücü ne olurdu?', options: ['Nerede olduğumu bilmek', 'Yalanımı anında anlamak', 'Uzaktan yemek yollamak', 'Bakışıyla odamı toplatmak'] },
+    { id: 247, text: 'Annem aradığında açamazsam?', textGuess: 'Annesi arayıp ulaşamazsa {name} ne görür?', options: ['11 cevapsız arama', 'Tek mesaj: "Ara beni"', 'Kardeşinden "annem seni arıyor"', 'Hiçbir şey, akşama bırakır'] },
+    { id: 248, text: 'Annem bana bir kutu yemek verse?', textGuess: 'Annesi yemek verince {name} ne yapar?', options: ['Yolda başlar yemeye', 'Dolapta unutur', 'Ev arkadaşlarına saklanarak yer', 'Kabı asla geri getirmez'] },
+    { id: 249, text: '"Üşürsün, hırka al" denince ne yaparım?', textGuess: 'Annesi "hırka al" deyince {name} ne yapar?', options: ['Alır, giymez', 'Almaz, üşür', 'Alır, giyer, haklı çıkar', 'Tartışır, sonra gizlice alır'] },
+    { id: 250, text: 'Annemin telefonunda adım nasıl kayıtlı?', textGuess: '{name} annesinin telefonunda nasıl kayıtlı?', options: ['Sadece adı', 'Kalpli ya da lakaplı', 'Adı ve soyadı, resmî', 'Eski numarasıyla, hâlâ'] },
+    { id: 251, text: 'Anneme yemek yapsam ne der?', textGuess: '{name} annesine yemek yapsa ne duyar?', options: ['"Güzel olmuş", sonra tuz ekler', '"Ben yapardım, yorulmasaydın"', 'Fotoğrafını akrabalara atar', 'Mutfağın hâline bakar'] },
+    { id: 252, text: 'Annem beni bir eşyaya benzetse?', textGuess: 'Annesi {name} için hangi eşyayı seçerdi?', options: ['Çalar saat, ertelenen', 'Kumanda, hep kayıp', 'Şarj aleti, lazım olunca ortada', 'Vitrindeki fincan, dokunmaya kıyamaz'] },
   ],
   baba: [
     { id: 301, text: 'Babamla en çok ne yapmaktan hoşlanırım?', textGuess: '{name} babasıyla en çok ne yapmaktan hoşlanır?', options: ['Maç izlemek', 'Araba / gezi', 'Sohbet etmek', 'Yemek yemek'] },
@@ -283,6 +309,12 @@ const SPECIFIC_TR: Record<CategoryId, Question[]> = {
     { id: 344, text: 'Babamın bir süper gücü olsa?', textGuess: 'Babasının süper gücü ne olurdu?', options: ['Her şeyi tamir etmek', 'Trafiği yok saymak', 'Uzaktan ışık söndürmek', 'Oturur oturmaz uyumak'] },
     { id: 345, text: 'Babam bir hayvan olsa?', textGuess: 'Babası hangi hayvan olurdu?', options: ['Ayı, sakin ama kızdırma', 'Baykuş, az konuşur çok bilir', 'Aslan, sesi yeter', 'Kaplumbağa, hiç acelesi yok'] },
     { id: 346, text: 'Babamın profil fotoğrafı nedir?', textGuess: 'Babasının profil fotoğrafı nedir?', options: ['Manzara', 'Çocuğu ya da torunu', 'Aşırı yakın çekim selfie', 'Boş, hiç koymamış'] },
+    { id: 347, text: 'Babam bana yol tarif etse?', textGuess: 'Babası yol tarif edince {name} ne yapar?', options: ['Dinler gibi yapıp haritayı açar', 'Harfiyen uyar', '"Eski benzinliği" bulamaz', 'Yolda tekrar arar'] },
+    { id: 348, text: 'Babam fotoğrafımı çekse nasıl çıkar?', textGuess: 'Babasının çektiği fotoğrafta {name} nasıl çıkar?', options: ['Ayaklar kesik', 'Parmağı da karede', 'Videoya almış, fotoğraf sanıyor', 'Şaşırtıcı derecede güzel'] },
+    { id: 349, text: 'Kombiyi/klimayı gizlice açsam babam ne zaman anlar?', textGuess: '{name} ısıtmayı açsa babası ne zaman anlar?', options: ['O saniye, başka odadan', 'Yarım saat sonra', 'Fatura gelince', 'Anlamaz, suçu başkasına kalır'] },
+    { id: 350, text: 'Babamla alışverişe çıksam?', textGuess: '{name} babasıyla alışverişte ne yaşar?', options: ['On dakikada biter', 'Her fiyata "kaç para?" der', 'Babası bankta bekler', 'Nalbura uğramadan dönülmez'] },
+    { id: 351, text: 'Babam bana para verirken ne der?', textGuess: 'Babası para verirken {name} ne duyar?', options: ['"Annene söyleme"', '"Geçen hafta vermiştim"', '"Yeter mi?"', 'Hiçbir şey, cebe koyar'] },
+    { id: 352, text: 'Babam koltukta uyurken kanalı değiştirsem?', textGuess: 'Babası uyurken {name} kanalı değiştirse?', options: ['"İzliyordum" der, gözü kapalı', 'Uyanmaz, horlar', 'Kumanda elinde, alınamaz', 'Uyanır, haberlere döner'] },
   ],
   bff: [
     { id: 401, text: 'Gece 3\'te sarhoşken kimi ararım?', textGuess: '{name} gece 3\'te kimi arar?', options: ['En yakın arkadaşını', 'Eski sevgilisini', 'Annesini', 'Kimseyi, mesaj atar'] },
@@ -333,6 +365,12 @@ const SPECIFIC_TR: Record<CategoryId, Question[]> = {
     { id: 444, text: 'Birlikte bir soygun yapsak roller ne olur?', textGuess: '{name} ile kankası soygun yapsa roller ne olur?', options: ['Ben planlarım o yapar', 'O planlar ben yaparım', 'İkimiz de yakalanırız', 'Planlarken vazgeçeriz'] },
     { id: 445, text: 'Kankamla bir yarışma programına çıksak?', textGuess: '{name} ile kankası yarışmaya çıksa ne olur?', options: ['İlk turda eleniriz', 'Kavga edip diskalifiye oluruz', 'Şaşırtıcı şekilde finale kalırız', 'Yayına bile çıkamayız'] },
     { id: 446, text: 'Kankam beni bir içeceğe benzetse?', textGuess: 'Kankası {name} için hangi içeceği seçerdi?', options: ['Türk kahvesi, sert ama iyi gelir', 'Enerji içeceği, kontrolsüz', 'Ihlamur, sakinleştirir', 'Gazoz, şekerli kaos'] },
+    { id: 447, text: 'Kankama "yoldayım" yazdığımda neredeyim?', textGuess: '{name} "yoldayım" yazınca aslında nerede?', options: ['Duşta', 'Yatakta', 'Gerçekten yolda', 'Kapıda, erken geldi'] },
+    { id: 448, text: 'Kankamın eski sevgilisini görsem?', textGuess: '{name} kankasının eskisini görse ne yapar?', options: ['Yolun karşısına geçer', 'Anında canlı yayın gibi yazar', 'Selam verir, sonra anlatmaz', 'Ters ters bakar'] },
+    { id: 449, text: 'Kankama ekran görüntüsü atınca altına ne yazarım?', textGuess: '{name} ekran görüntüsü atınca ne yazar?', options: ['"YORUM YAP"', 'Hiçbir şey, kendisi anlasın', 'Bir paragraf açıklama', 'Yanlışlıkla konu olan kişiye atar'] },
+    { id: 450, text: 'Aynı evde yaşasak kim kovulur?', textGuess: '{name} ile kankası aynı evde yaşasa ne olur?', options: ['Bulaşık yüzünden üçüncü gün biter', 'Ev hep misafir dolu', 'Kirayı hep biri unutur', 'Şaşırtıcı biçimde çok iyi gider'] },
+    { id: 451, text: 'Kankam yeni biriyle çok takılsa?', textGuess: 'Kankası yeni biriyle takılınca {name} ne yapar?', options: ['"Kim o?" diye profiline girer', 'Belli eder, laf sokar', 'Üçünü birden buluşturur', 'Umursamaz, rahattır'] },
+    { id: 452, text: 'Dostluğumuz bir market ürünü olsa?', textGuess: '{name} ile kankası bir market ürünü olsa?', options: ['Turşu, yıllandıkça iyi', 'Çekirdek, başlayınca durulmaz', 'Acı sos, herkese göre değil', 'Ekmek, her gün lazım'] },
   ],
   kardes: [
     { id: 701, text: 'Evde son dilimi kim kapar?', textGuess: '{name} ile kardeşinden son dilimi kim kapar?', options: ['Ben', 'Kardeşim', 'Kim önce görürse', 'Bölüşürüz (yalan)'] },
@@ -383,6 +421,12 @@ const SPECIFIC_TR: Record<CategoryId, Question[]> = {
     { id: 744, text: 'Miras kalsa ilk kavga ne için çıkar?', textGuess: 'Miras kalsa ilk kavga ne için çıkar?', options: ['Oda', 'Araba', 'Anneannenin yüzüğü', 'Kavga çıkmaz, paylaşırız'] },
     { id: 745, text: 'Çocukluğumuz hangi çizgi filme benzer?', textGuess: 'Çocuklukları hangi çizgi filme benzer?', options: ['Tom ve Jerry', 'Simpsonlar', 'Heidi, huzurlu', 'Anlatılmaz, izlenir'] },
     { id: 746, text: 'Kardeşimle ıssız adaya düşsek?', textGuess: '{name} ile kardeşi ıssız adaya düşse?', options: ['İş bölümü yaparız', 'Kavgadan açlıktan ölürüz', 'O çalışır ben yatarım', 'İlk gün ayrı ada bulurum'] },
+    { id: 747, text: 'Kardeşim odama girse nasıl anlarım?', textGuess: 'Kardeşi odasına girse {name} nasıl anlar?', options: ['Yastığın yeri değişmiştir', 'Eksik bir şey vardır', 'Kapıyı açık bırakmıştır', 'Anlamaz'] },
+    { id: 748, text: 'Kardeşimle aynı yemeği sipariş etsek?', textGuess: '{name} ile kardeşi aynı yemeği söylese ne olur?', options: ['Kimin tabağı büyük diye bakılır', 'Birbirinin tabağından yenir', 'Biri son anda değiştirir', 'Sorunsuz yenir, tarihte ilk'] },
+    { id: 749, text: 'Kardeşim beni telefonda nasıl kaydetti?', textGuess: '{name} kardeşinin telefonunda nasıl kayıtlı?', options: ['Adıyla, kuru kuru', 'Hakaret içeren bir lakapla', 'Emojiyle', 'Kayıtlı değil, numaradan tanıyor'] },
+    { id: 750, text: 'Evde internet yavaşlasa kimi suçlarım?', textGuess: 'İnternet yavaşlayınca {name} ne yapar?', options: ['"Kim indiriyor?" diye bağırır', 'Kardeşinin cihazını atar', 'Modemi kapatıp açar', 'Zaten indiren kendisidir'] },
+    { id: 751, text: 'Kardeşimle fotoğraf çekilirken?', textGuess: '{name} kardeşiyle fotoğraf çekilirken ne yapar?', options: ['Arkadan boynuz yapar', 'Annesi için gülümser', 'Kardeşinin kötü çıktığını seçer', 'Mesafeli durur, kaçamaz'] },
+    { id: 752, text: 'Kardeşimle bir dükkân açsak?', textGuess: '{name} kardeşiyle dükkân açsa ne olur?', options: ['İlk gün tabelada anlaşamazlar', 'Biri çalışır, biri kasada oturur', 'Ürünleri kendileri bitirir', 'Zengin olup yine kavga ederler'] },
   ],
   eski: [
     { id: 501, text: 'İlişkimizde "bizim şarkımız" hangi türdendi?', textGuess: '{name} ile şarkınız hangi türdendi?', options: ['Türkçe slow', 'Yabancı pop', 'Rap', 'Rock / akustik'] },
@@ -433,6 +477,12 @@ const SPECIFIC_TR: Record<CategoryId, Question[]> = {
     { id: 544, text: 'İlişkimiz bir film olsa sonu nasıldı?', textGuess: 'O ilişki bir film olsa sonu nasıl olurdu?', options: ['Kimse kimseyi bulamaz', 'Herkes kendi yoluna, mutlu', 'Devam filmi çekilir', 'Zaten kısa filmdi'] },
     { id: 545, text: 'O ilişki bir ders olsa kaç aldım?', textGuess: 'O ilişki bir ders olsa {name} kaç alırdı?', options: ['Yüz, çok şey öğrendim', 'Elli, yarım kaldı', 'Sıfır, hiç ders almadım', 'Bütünlemeye kaldım'] },
     { id: 546, text: 'Ortak arkadaşlara göre biz neydik?', textGuess: 'Ortak arkadaşlara göre onlar neydi?', options: ['İdeal çift', 'Patlaması beklenen bomba', 'Hiç uymuyordu', 'Kimse pek ilgilenmiyordu'] },
+    { id: 547, text: "Eski sevgilimin story'sini görsem?", textGuess: "{name} eskisinin story'sini görünce ne yapar?", options: ['Parmağı kayar, hızla geçer', 'Başka hesaptan bakar', 'Açar, sonra pişman olur', 'Çoktan sessize almış'] },
+    { id: 548, text: 'Ondan kalan hangi alışkanlık hâlâ sürüyor?', textGuess: '{name} o ilişkiden hangi alışkanlığı taşıyor?', options: ['Bir yemek', 'Bir dizi', 'Bir kelime ya da espri', 'Hiçbiri, hepsini bıraktı'] },
+    { id: 549, text: 'Bende kalan eşyasını ne yaptım?', textGuess: '{name} eskisinden kalan eşyayı ne yaptı?', options: ['Kutuda, dolabın üstünde', 'Geri verdi', 'Hâlâ kullanıyor', 'Çöpe attı, törenle'] },
+    { id: 550, text: 'Arkadaşlarım onun adını duyunca ne yapar?', textGuess: 'Eskisinin adı geçince {name} için arkadaşları ne yapar?', options: ['Hemen konuyu değiştirir', 'Göz devirir', '"Ben demiştim" der', 'Merakla anlattırır'] },
+    { id: 551, text: 'Aynı düğüne davet edilsek?', textGuess: '{name} eskisiyle aynı düğüne çağrılsa?', options: ['En iyi kıyafetiyle gider', 'Gitmez, hediye yollar', 'Yanında biriyle gider', 'Gider, pastadan sonra kaçar'] },
+    { id: 552, text: 'O ilişki bir yemek olsa?', textGuess: '{name} için o ilişki hangi yemek olurdu?', options: ['Acı biber, sonradan yaktı', 'Dünden kalma makarna, ısıtılmaz', 'Pamuk şeker, çabuk eridi', 'Anne yemeği, hâlâ aranıyor'] },
   ],
   anonim: [
     { id: 601, text: 'Beni en iyi anlatan tek şey?', textGuess: "{name}'i en iyi anlatan tek şey?", options: ['Enerjisi', 'Zekâsı', 'Kalbi', 'Mizahı'] },
@@ -479,6 +529,39 @@ const SPECIFIC_TR: Record<CategoryId, Question[]> = {
     { id: 640, text: 'Sinema salonunda nereye otururum?', textGuess: '{name} sinemada nereye oturur?', options: ['Tam orta', 'En arka', 'En ön', 'Nereye denk gelirse'] },
     { id: 641, text: 'Hayatım bir kitap olsa bölüm başlığı?', textGuess: '{name} bir kitap olsa bölüm başlığı?', options: ['Yine mi ben', 'Az kaldı', 'Kimse bilmiyor', 'Devam ediyoruz'] },
     { id: 642, text: 'Beni bir tarife benzetsen?', textGuess: '{name} nasıl bir tarif olurdu?', options: ['Malzemesi çok, yapması zor', 'Basit ama lezzetli', 'Tarif bir türlü tutmuyor', 'Herkesin bildiği klasik'] },
+    { id: 643, text: 'Seni en son ne zaman düşündüm?', textGuess: '{name} seni en son ne zaman düşündü?', options: ['Bugün', 'Bu hafta', 'Bu testi yaparken', 'Uykusu kaçınca'] },
+    { id: 644, text: 'Seninle en son nerede karşılaştık?', textGuess: '{name} ile en son nerede karşılaştın?', options: ['Okul ya da iş', 'Ortak bir arkadaşın yanında', 'Sadece ekranda', 'Yan yana geçtik, fark etmedin'] },
+    { id: 645, text: 'Mesajına ne kadar hızlı cevap veririm?', textGuess: '{name} sana ne hızda cevap verir?', options: ['Saniyesinde, sonra pişman olur', 'Bilerek on dakika bekler', 'Ertesi gün', 'Hiç mesajlaşmadık'] },
+    { id: 646, text: 'Sende en çok neyi fark ettim?', textGuess: '{name} sende ilk neyi fark etti?', options: ['Gülüşünü', 'Konuşma tarzını', 'Kıyafetini', 'Sessizliğini'] },
+    { id: 647, text: 'Kim olduğumu öğrensen ne dersin?', textGuess: 'Kendini açıklasa {name} senden ne duymayı bekliyor?', options: ['"Biliyordum"', '"Sen mi?!"', '"Kim?"', 'Hiçbir şey, sadece gülersin'] },
+    { id: 648, text: 'Bu testi neden gönderdim?', textGuess: '{name} bu testi sence neden gönderdi?', options: ['Can sıkıntısından', 'Seni merak ettiği için', 'Bir iddia yüzünden', 'Söyleyemediği bir şey var'] },
+  ],
+  // Arkadaş grubu: link gruba atılır, herkes çözer, sıralama oluşur.
+  grup: [
+    { id: 801, text: 'Grupta plan yapılınca ben?', textGuess: 'Grupta plan yapılınca {name} ne yapar?', options: ['Yeri, saati, listeyi atar', '"Bana uyar" yazıp kaybolur', 'Son gün iptal eder', 'Plan bitince "neredeyiz?" der'] },
+    { id: 802, text: 'Grup sohbetinde ben hangisiyim?', textGuess: 'Grup sohbetinde {name} hangisi?', options: ['200 mesajı tek başına yazan', 'Okuyup hiç yazmayan', 'Sadece çıkartma atan', 'Üç gün sonra eski mesaja cevap veren'] },
+    { id: 803, text: 'Hesap bölüşülürken ben?', textGuess: 'Hesap gelince {name} ne yapar?', options: ['Kuruşu kuruşuna hesaplar', '"Ben öderim, atarsınız" der', 'Herkes bölüşsün der', 'O sırada telefonla konuşur'] },
+    { id: 804, text: 'Grupça tatile çıksak ben?', textGuess: 'Grup tatilinde {name} hangisi olur?', options: ["Sabah 7'de herkesi uyandıran", 'Öğlene kadar uyuyan', 'Pasaportunu unutan', 'Her şeyin fotoğrafını çeken'] },
+    { id: 805, text: 'Gruptan duyduğum bir sır bende ne kadar durur?', textGuess: '{name} bir grup sırrını ne kadar tutar?', options: ['Mezara kadar', 'Bir hafta', '"Kimseye söyleme ama" diyene kadar', 'Zaten dinlememiştir'] },
+    { id: 806, text: '"Gruptan ilk kim taşınır?" dense benim için ne denir?', textGuess: '"Gruptan ilk kim taşınır?" dense {name} için ne denir?', options: ['"Kesin o"', '"En son o"', '"Gider ama geri gelir"', '"Haber vermeden gider"'] },
+    { id: 807, text: 'Oyun gecesinde ben?', textGuess: 'Oyun gecesinde {name} nasıldır?', options: ['Kuralları kendi yazar', 'Kaybedince küser', 'Kazanınca bir hafta anlatır', 'Atıştırmalıkların başında durur'] },
+    { id: 808, text: 'Grupta iki kişi kavga etse ben?', textGuess: 'Grupta kavga çıksa {name} ne yapar?', options: ['Ayrı ayrı ikisini de arar', 'Patlamış mısır emojisi atar', 'Taraf tutar', 'Sohbeti sessize alır'] },
+    { id: 809, text: 'Buluşmaya ne zaman gelirim?', textGuess: '{name} buluşmaya ne zaman gelir?', options: ['15 dakika erken', 'Tam vaktinde', '"Geldim" der, yarım saat sonra gelir', 'Tatlıya yetişir'] },
+    { id: 810, text: 'Grup fotoğrafında ben nerede dururum?', textGuess: 'Grup fotoğrafında {name} nerede durur?', options: ['Tam ortada', 'En arkada, yarım yüz', 'Fotoğrafı çeken', 'Gözleri kapalı olan'] },
+    { id: 811, text: 'Arkadaşlarım beni en çok ne zaman arar?', textGuess: "Arkadaşları {name}'i en çok ne zaman arar?", options: ['Başları sıkışınca', 'Para lazım olunca', 'Gülmek isteyince', 'Aramazlar, açmaz ki'] },
+    { id: 812, text: 'Grup için yemek yapsam?', textGuess: '{name} gruba yemek yapsa ne olur?', options: ['Herkes tarifi ister', 'Makarna, yine makarna', 'Sonunda sipariş verilir', 'Mutfak üç gün toplanmaz'] },
+    { id: 813, text: 'Arkadaşlarım hakkımda en çok neyi anlatır?', textGuess: 'Arkadaşları {name} hakkında en çok neyi anlatır?', options: ['Bir rezil olma hikâyesini', 'Bir iyiliğini', 'Bir kavgasını', 'Bir aşk hikâyesini'] },
+    { id: 814, text: 'Grupça bir banka soysak ben ne yaparım?', textGuess: 'Grup banka soysa {name} ne yapar?', options: ['Planı çizer', 'Arabayı kullanır', 'Kapıda güler, herkes yakalanır', 'Ertesi gün itiraf eder'] },
+    { id: 815, text: 'En çabuk neye gülerim?', textGuess: '{name} en çok neye güler?', options: ['Birinin düşmesine', 'Kendi esprisine', 'Gülünmeyecek yerde', 'Eski bir anıya, yüzüncü kez'] },
+    { id: 816, text: 'Bir ay telefonsuz kalsam grup ne yapar?', textGuess: '{name} bir ay telefonsuz kalsa grup ne yapar?', options: ['Kapısına dayanır', 'İki hafta sonra fark eder', 'Sohbet sessizleşir', 'Huzur bulur'] },
+    { id: 817, text: "Gece 2'de \"iniyor musun?\" yazılsa?", textGuess: "Gece 2'de \"iniyor musun?\" yazılsa {name} ne yapar?", options: ['İki dakikada aşağıda', 'Sabah görür', '"Kim var?" diye sorar', 'Pijamayla iner'] },
+    { id: 818, text: 'Gruptan birinden ödünç aldığım şey?', textGuess: '{name} ödünç aldığı şeyi ne yapar?', options: ['Ertesi gün geri verir', 'Kendisinin sanmaya başlar', 'Başkasına ödünç verir', 'Kaybeder, söylemez'] },
+    { id: 819, text: 'Bir yarışmada grubu ben temsil etsem hangi dalda?', textGuess: 'Grup {name} için hangi yarışmayı seçer?', options: ['Bilgi yarışması', 'Yemek yeme', 'Bahane bulma', 'Uyuma'] },
+    { id: 820, text: 'Yeni biri gruba girse ben?', textGuess: 'Gruba yeni biri gelse {name} ne yapar?', options: ['İlk konuşan olur', 'Bir ay izler', 'Hemen lakap takar', 'Adını sürekli unutur'] },
+    { id: 821, text: 'Grup beni bir çizgi film karakterine benzetse?', textGuess: 'Grup {name} için hangi karakteri seçer?', options: ['Plan yapan ama hep batıran', 'Az konuşan, son sözü söyleyen', 'Sürekli acıkan', 'Herkesi toplayan kahraman'] },
+    { id: 822, text: 'Gruptan atılsam sebebi ne olur?', textGuess: '{name} gruptan atılsa sebebi ne olurdu?', options: ['Zincir mesaj atmak', 'Hiç cevap vermemek', 'Spoiler vermek', 'Atılmaz, yönetici kendisi'] },
+    { id: 823, text: 'Arabada hangi koltuk benim?', textGuess: 'Grup yolculuğunda {name} nerede oturur?', options: ['Direksiyonda', 'Önde, müzik onda', 'Arkada ortada, şikâyet ederek', 'Camda, uyuyor'] },
+    { id: 824, text: 'Grup bana bir kupa verse üstünde ne yazar?', textGuess: 'Grubun {name} için hazırladığı kupada ne yazar?', options: ['"En geç gelen"', '"En çok konuşan"', '"Hepimizin annesi"', '"Ne dedi anlamadık"'] },
   ],
 };
 
@@ -559,6 +642,15 @@ export function pickQuestions(cat: CategoryId, count = 12): Question[] {
   return shuffle(chosen).slice(0, count);
 }
 
+/** Testteki sorulardan farklı bir soru getirir ("bu soruyu değiştir"). */
+export function swapQuestion(cat: CategoryId, current: Question[]): Question {
+  const taken = new Set(current.map((q) => q.id));
+  const free = [...SPECIFIC[cat], ...SHARED].filter((q) => !taken.has(q.id));
+  const q = pickRotated(free, 1, (recentByCat[cat] ??= new Set<number>()))[0];
+  recentByCat[cat].add(q.id);
+  return q;
+}
+
 /** id listesinden soruları yeniden kurar (tahmin eden aynı soruları görsün). */
 export function getQuestionsByIds(ids: number[]): Question[] {
   return ids.map((id) => ALL.get(id)).filter((q): q is Question => !!q);
@@ -573,7 +665,35 @@ export function questionsForQuiz(cat: CategoryId, q?: number[]): Question[] {
     const byId = getQuestionsByIds(q);
     if (byId.length) return byId;
   }
-  return [...SPECIFIC[cat], ...SHARED].slice(0, 12);
+  return [...(SPECIFIC[cat] ?? []), ...SHARED].slice(0, 12);
+}
+
+export interface QuizItem {
+  question: Question;
+  /** Kurucunun cevabı. */
+  answer: number;
+  /** answers/guesses dizisindeki yeri. */
+  index: number;
+}
+
+/**
+ * Testin sorularını cevaplarıyla EŞLEŞMİŞ olarak döndürür.
+ * Bu sürümün tanımadığı bir soru id'si (daha yeni sürümde eklenmiş) olduğunda
+ * yalnızca o soru düşer. Eskiden soru listesi kısalıyor, cevaplar kaymış
+ * oluyordu ve sonraki bütün puanlar sessizce yanlış çıkıyordu.
+ */
+export function quizItems(quiz: Pick<Quiz, 'cat' | 'answers' | 'q'>): QuizItem[] {
+  const ids = quiz.q ?? [];
+  const known = ids.some((id) => ALL.has(id));
+  const list: (Question | undefined)[] = known
+    ? ids.map((id) => ALL.get(id))
+    : questionsForQuiz(quiz.cat);
+  const out: QuizItem[] = [];
+  quiz.answers.forEach((answer, index) => {
+    const question = list[index];
+    if (question) out.push({ question, answer, index });
+  });
+  return out;
 }
 
 const VOWELS = 'aeıioöuüAEIİOÖUÜ';
@@ -593,13 +713,19 @@ function endsWithVowel(name: string): boolean {
  * type: 'acc' (belirtme -ı/i), 'gen' (tamlayan -ın/in), 'dat' (yönelme -a/e).
  * Örnek: Ali'yi, Ayşe'nin, Umut'a — sesli/sessiz sona göre.
  */
-function withSuffix(name: string, type: 'acc' | 'gen' | 'dat', proper = true): string {
+function withSuffix(name: string, type: 'acc' | 'gen' | 'dat' | 'loc' | 'abl', proper = true): string {
   const lv = lastVowel(name);
   const ev = endsWithVowel(name);
   const ap = proper ? "'" : ''; // özel isimde kesme işareti, ortak isimde yok
   if (type === 'dat') {
     const s = 'aıou'.includes(lv) ? 'a' : 'e';
     return `${name}${ap}${ev ? 'y' : ''}${s}`;
+  }
+  if (type === 'loc' || type === 'abl') {
+    // Sert ünsüzden sonra t: Umut'tan, Barış'ta; diğerlerinde d: Ali'den
+    const d = 'çfhkpsşt'.includes(name.slice(-1).toLocaleLowerCase('tr')) ? 't' : 'd';
+    const a = 'aıou'.includes(lv) ? 'a' : 'e';
+    return `${name}${ap}${d}${a}${type === 'abl' ? 'n' : ''}`;
   }
   const four: Record<string, string> = { a: 'ı', ı: 'ı', e: 'i', i: 'i', o: 'u', u: 'u', ö: 'ü', ü: 'ü' };
   const vw = four[lv] ?? 'i';
@@ -622,6 +748,8 @@ export function guessText(template: string, name: string, isAnon: boolean): stri
   const proper = !isAnon; // anonimde ortak isim (kesme işareti yok)
   // Sıra önemli: önce 'in (tamlayan), sonra 'i (belirtme), sonra 'e (yönelme).
   return template
+    .replace(/\{name\}'den\b/g, withSuffix(who, 'abl', proper))
+    .replace(/\{name\}'de\b/g, withSuffix(who, 'loc', proper))
     .replace(/\{name\}'in\b/g, withSuffix(who, 'gen', proper))
     .replace(/\{name\}'i\b/g, withSuffix(who, 'acc', proper))
     .replace(/\{name\}'e\b/g, withSuffix(who, 'dat', proper))

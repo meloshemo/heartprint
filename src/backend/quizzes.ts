@@ -12,6 +12,7 @@ import {
   serverTimestamp,
   setDoc,
   where,
+  writeBatch,
 } from 'firebase/firestore';
 import { Platform } from 'react-native';
 import { WEB_BASE_URL } from '../config';
@@ -20,6 +21,8 @@ import { CategoryId, Quiz } from '../types';
 import { LANG } from '../i18n/locale';
 
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // karışabilen 0/O/1/I çıkarıldı
+
+const API_BASE = Platform.OS === 'web' ? '' : WEB_BASE_URL;
 
 function shortId(len = 7): string {
   let s = '';
@@ -110,12 +113,25 @@ export async function savePushToken(quizId: string, token: string): Promise<void
 
 /**
  * Bir testi siler (yalnızca sahibi — kurallar zorunlu kılar). Gizli push token
- * alt dokümanını da temizler. Sonuç alt-koleksiyonu okunamaz hâle gelir
- * (üst doküman silinince read kuralı başarısız olur), veri fiilen erişilemez.
+ * alt dokümanını ve çözenlerin kayıtlarını da siler (gizlilik sayfasındaki söz).
  * Play "kullanıcı verisini silebilir" gereksinimini karşılar.
  */
 export async function deleteQuiz(quizId: string): Promise<void> {
   await ensureAuth();
+  // Sonuçlar önce: test silindikten sonra sahiplik doğrulanamaz.
+  try {
+    for (;;) {
+      const snap = await getDocs(
+        query(collection(db, 'quizzes', quizId, 'results'), limit(400))
+      );
+      if (snap.empty) break;
+      const batch = writeBatch(db);
+      snap.docs.forEach((d) => batch.delete(d.ref));
+      await batch.commit();
+    }
+  } catch (e) {
+    console.log('Sonuçlar silinemedi, test yine silinecek:', e);
+  }
   await deleteDoc(doc(db, 'quizzes', quizId, 'private', 'meta')).catch(() => {});
   await deleteDoc(doc(db, 'quizzes', quizId));
 }
@@ -188,15 +204,40 @@ export async function saveResult(
     percent,
     // Test sahibi "hangi soruda yanıldı" ekranını görebilsin diye saklanır.
     guesses,
+    // Çözen, adının sıralamada görüneceğini bilerek yazdı (bkz. api/board.js).
+    board: true,
+    // Bildirimi api/notify.js gönderir; eski Cloud Function bu kaydı atlasın.
+    notify: 'api',
     createdAt: serverTimestamp(),
   });
   // Kurucuya bildirimi api/notify.js gönderir. Ulaşılamazsa sonuç yine kayıtlı.
-  fetch(`${Platform.OS === 'web' ? '' : WEB_BASE_URL}/api/notify`, {
+  fetch(`${API_BASE}/api/notify`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ quizId, resultId }),
     keepalive: true,
   }).catch(() => {});
+}
+
+export interface Board {
+  total: number;
+  rank: number | null;
+  top: { name: string | null; percent: number }[];
+}
+
+/** Sıralama anonim ve eski sevgili testlerinde bilerek yok. */
+export const hasBoard = (cat: CategoryId) => cat !== 'anonim' && cat !== 'eski';
+
+/** Testin sıralaması. Alınamazsa null: ekran sıralamasız devam eder. */
+export async function getBoard(quizId: string, percent: number): Promise<Board | null> {
+  try {
+    const r = await fetch(`${API_BASE}/api/board?q=${quizId}&p=${percent}`);
+    if (!r.ok) return null;
+    const b = (await r.json()) as Board;
+    return Array.isArray(b.top) ? b : null;
+  } catch {
+    return null;
+  }
 }
 
 function tsToMs(v: unknown): number | null {
